@@ -194,11 +194,23 @@ describe('Zero-Key Demo Mode & Sample Data (ISC-14..20)', () => {
       const state = (await stateRes.json()) as {
         floors: unknown[];
         devices: { entity_id: string; kind: string; state: string }[];
-        dogs: { room: string; mode: string };
+        dogs: { room: string; mode: string } | null;
       };
       expect(state.floors).toHaveLength(2);
       expect(state.devices.length).toBeGreaterThan(10);
-      expect(state.dogs.room).toBeTruthy();
+      // no dogs on the map unless BURROW_MAP_DOGS is on
+      expect(state.dogs).toBeNull();
+      const dogsBefore = process.env.BURROW_MAP_DOGS;
+      process.env.BURROW_MAP_DOGS = 'on';
+      try {
+        const withDogs = await (await app.fetch(
+          new Request('http://burrow.local/api/m/map/state', { headers: { host: 'burrow.local', cookie } }),
+        )).json() as { dogs: { room: string; mode: string } | null };
+        expect(withDogs.dogs?.room).toBeTruthy();
+      } finally {
+        if (dogsBefore === undefined) delete process.env.BURROW_MAP_DOGS;
+        else process.env.BURROW_MAP_DOGS = dogsBefore;
+      }
 
       const light = state.devices.find((d) => d.kind === 'light')!;
       const toggleRes = await app.fetch(

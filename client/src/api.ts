@@ -742,17 +742,19 @@ export type MapMappingPatch = {
   display_name?: string;
   drive_by?: MapRemoteDriveBy;
 };
+export type MapDogs = {
+  room: string;
+  at: string | null;
+  mode: 'awake' | 'resting' | 'den';
+};
 export type MapLiveState = {
   floors: {
     floor: 1 | 2;
     rooms: MapRoom[];
   }[];
   devices: MapDevice[];
-  dogs: {
-    room: string;
-    at: string | null;
-    mode: 'awake' | 'resting' | 'den';
-  };
+  /** null when the house keeps no dogs on its map (BURROW_MAP_DOGS off, the default). */
+  dogs: MapDogs | null;
   roomArt: Record<string, MapRoomArt>;
   spells: MapSpell[];
   spellZones: MapSpellZone[];

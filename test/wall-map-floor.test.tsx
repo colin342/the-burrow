@@ -75,7 +75,7 @@ function house(options: { someone?: string[]; dogs?: MapPanelBlock['dogs']; extr
       ...(options.someone?.includes(room.id) ? { someone: true } : {}),
     }) as MapRoom),
   }));
-  return { floors, devices, roomArt: {}, spells: [], spellZones: [], dogs: options.dogs ?? { room: 'kitchen', at: null, mode: 'resting' } } as MapPanelBlock;
+  return { floors, devices, roomArt: {}, spells: [], spellZones: [], dogs: 'dogs' in options ? options.dogs : { room: 'kitchen', at: null, mode: 'resting' } } as MapPanelBlock;
 }
 
 /** The shell's box: the house's aspect at the mockup's 820 px tall plan. */
@@ -646,6 +646,27 @@ describe('footprints (ISC-7): only where someone is, never a name', () => {
     expect(renderToStaticMarkup(WallMapFloor(props(house({ dogs: { room: 'master', at: null, mode: 'awake' } }), 1)))).not.toContain('wmf-dogs');
     // the den is the living room's (today's rule)
     expect(renderToStaticMarkup(WallMapFloor(props(house({ dogs: { room: 'garage', at: null, mode: 'den' } }), 1)))).toContain('data-wmf-dogs="living"');
+  });
+
+  test('a house without dogs on its map (BURROW_MAP_DOGS off: dogs null) draws none, and its key names none', () => {
+    for (const floor of [1, 2] as const) {
+      const markup = renderToStaticMarkup(WallMapFloor(props(house({ dogs: null, someone: ['kitchen'] }), floor)));
+      expect(markup).not.toContain('wmf-dogs');
+      expect(markup).not.toContain('>resting<');
+      expect(markup).not.toContain('>awake<');
+      expect(layoutFloor(house({ dogs: null }), floor, BOX_W, BOX_H).dogs).toBeNull();
+      expect(layoutFloor(house({ dogs: null }), floor, BOX_W, BOX_H).dogsTarget).toBeNull();
+    }
+    const shell = (state: MapPanelBlock) => renderToStaticMarkup(
+      <shellModule.WallMap state={state} busy={new Set()} ink="rest" round={0} onReplay={() => {}} spellBusy={null}
+        onCast={() => {}} onLamp={() => {}} onSwitch={() => {}} onCamera={() => {}} onMedia={() => {}}
+        card={null} cardPlace={null} lostLine="" refusalLine="" />,
+    );
+    const without = shell(house({ dogs: null }));
+    expect(without).toContain('a candle burns');
+    expect(without).not.toContain('the dogs');
+    expect(without).not.toContain('wmf-dogs');
+    expect(shell(house())).toContain('the dogs');
   });
 
   test('a room temperature shows in degrees under its name', () => {

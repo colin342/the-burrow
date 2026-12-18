@@ -357,13 +357,15 @@ function MiniFloor({
               <MapDeviceGlyph kind={device.kind} />
             </span>
           ))}
-        <MapDogPair
-          dogs={dogs}
-          floors={floors}
-          roomArt={roomArt}
-          floor={floor.floor}
-          compact
-        />
+        {dogs ? (
+          <MapDogPair
+            dogs={dogs}
+            floors={floors}
+            roomArt={roomArt}
+            floor={floor.floor}
+            compact
+          />
+        ) : null}
         </span>
       </span>
     </button>

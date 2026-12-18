@@ -18,6 +18,7 @@ import {
   mapCameraSnapshotUrl,
   readMapCameraStream,
   type MapDevice,
+  type MapDogs,
   type MapLiveState,
   type MapRemote,
   type MapRemoteCommand,
@@ -207,7 +208,7 @@ export type MapDogTarget = MapRoomCoordinates & {
   room: string;
   roomLabel: string;
   floor: 1 | 2;
-  mode: MapLiveState['dogs']['mode'];
+  mode: MapDogs['mode'];
   sleeping: boolean;
 };
 export type MapDogFloorTransfer = {
@@ -247,6 +248,8 @@ export function resolveMapDogTarget(
   floors: MapLiveState['floors'],
   roomArt: MapLiveState['roomArt'],
 ): MapDogTarget | null {
+  // a house without dogs on its map (BURROW_MAP_DOGS off) has none to place
+  if (!dogs) return null;
   const roomId = dogs.mode === 'den' ? 'living' : dogs.room;
   for (const floor of floors) {
     const room = floor.rooms.find((candidate) => candidate.id === roomId);
@@ -1198,12 +1201,14 @@ export function FloorPlan({
             )];
           })}
 
-        <MapDogPair
-          dogs={dogs}
-          floors={floors}
-          roomArt={roomArt}
-          floor={floor.floor}
-        />
+        {dogs ? (
+          <MapDogPair
+            dogs={dogs}
+            floors={floors}
+            roomArt={roomArt}
+            floor={floor.floor}
+          />
+        ) : null}
 
         {topDevices.map((device) => (
           <MapDeviceControl

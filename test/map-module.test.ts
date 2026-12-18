@@ -14,6 +14,7 @@ import { openDb, type DB } from '../server/db.ts';
 import { rid, sha256 } from '../server/lib/ids.ts';
 import {
   map,
+  mapDogsEnabled,
   SPELL_ZONES,
 } from '../server/modules/map/index.ts';
 import { ROOM_ART } from '../server/modules/map/roomart.ts';
@@ -176,7 +177,8 @@ describe("Marauder's Map registry contract", () => {
       devices: [],
       spells: [],
       spellZones: SPELL_ZONES,
-      dogs: { room: 'living', at: null, mode: 'den' },
+      // WarmNest keeps no dogs on its map unless BURROW_MAP_DOGS is on
+      dogs: null,
     });
 
     expect(
@@ -396,11 +398,31 @@ describe("Marauder's Map state without an entrance", () => {
         devices: [],
         spells: [],
         spellZones: SPELL_ZONES,
-        dogs: { room: 'living', at: null, mode: 'den' },
+        dogs: null,
         ...(name === 'Alex' ? { dinner: { ready: false } } : {}),
       });
     }
     app.db.close();
+  });
+
+  test('BURROW_MAP_DOGS: off by default; on brings the dogs back to their den', async () => {
+    expect(mapDogsEnabled({})).toBe(false);
+    expect(mapDogsEnabled({ BURROW_MAP_DOGS: 'off' })).toBe(false);
+    expect(mapDogsEnabled({ BURROW_MAP_DOGS: '0' })).toBe(false);
+    for (const on of ['on', 'ON', '1', 'true', 'yes', ' on ']) expect(mapDogsEnabled({ BURROW_MAP_DOGS: on })).toBe(true);
+    const before = process.env.BURROW_MAP_DOGS;
+    process.env.BURROW_MAP_DOGS = 'on';
+    try {
+      const app = freshApp();
+      seedUsers(app.db);
+      const response = await call(app, '/state', { cookie: cookieFor(app, 'Nora') });
+      expect(((await response.json()) as { dogs: unknown }).dogs).toEqual({ room: 'living', at: null, mode: 'den' });
+      expect(map.panel?.({ db: app.db, userId: '', today: new Date() })).toMatchObject({ dogs: { room: 'living', at: null, mode: 'den' } });
+      app.db.close();
+    } finally {
+      if (before === undefined) delete process.env.BURROW_MAP_DOGS;
+      else process.env.BURROW_MAP_DOGS = before;
+    }
   });
 
   test('all eight family actors derive map read and write scopes from registration', async () => {

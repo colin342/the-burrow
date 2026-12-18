@@ -194,7 +194,8 @@ function KeyCandle({ state }: { state: 'on' | 'off' | 'na' }) {
   );
 }
 
-const KEY: { glyph: ReactNode; words: string }[] = [
+/** The key's rows; `dogs` marks the one row shown only while the house keeps dogs on its map. */
+const KEY: { glyph: ReactNode; words: string; dogs?: true }[] = [
   { glyph: <KeyCandle state="on" />, words: 'a candle burns' },
   { glyph: <KeyCandle state="off" />, words: 'a candle sleeps' },
   { glyph: <KeyCandle state="na" />, words: 'out of reach' },
@@ -230,6 +231,7 @@ const KEY: { glyph: ReactNode; words: string }[] = [
       <span className="wall-map-key-dogs"><DogsGlyph awake /></span>
     ),
     words: 'the dogs',
+    dogs: true,
   },
 ];
 
@@ -512,7 +514,7 @@ export function WallMap(props: WallMapProps) {
           <section className="wall-map-sec wall-map-key" aria-label="The key">
             <h3 className="wall-map-late" style={at(1.65)}><span>THE KEY</span><em>told by shape, not colour</em></h3>
             <div className="wall-map-rows wall-map-late" style={at(1.75)}>
-              {KEY.map((row) => (
+              {KEY.filter((row) => !row.dogs || state.dogs).map((row) => (
                 <div key={row.words} className="wall-map-row">
                   <span className="wall-map-g">{row.glyph}</span>
                   <span>{row.words}</span>

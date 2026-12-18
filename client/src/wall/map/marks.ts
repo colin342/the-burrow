@@ -1067,7 +1067,7 @@ export type DogSpot = { room: string; roomLabel: string; floor: 1 | 2; x: number
  * resting or awake. This is only where they are going: WallMapDogs.tsx draws how they get there.
  */
 export function dogSpot(state: MapPanelBlock, floor: 1 | 2, g: FloorGeometry, avoid: readonly Box[], touch: readonly Box[] = [], prefer: Point | null = null): DogSpot | null {
-  const dogs = state.dogs as { room: string | null; mode: 'awake' | 'resting' | 'den' } | undefined;
+  const dogs = state.dogs as { room: string | null; mode: 'awake' | 'resting' | 'den' } | null | undefined;
   if (!dogs) return null;
   const roomId = dogs.mode === 'den' ? 'living' : dogs.room;
   if (!roomId) return null;

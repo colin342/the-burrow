@@ -69,6 +69,17 @@ const FLOORS = ([1, 2] as const).map((floor) => ({
 }));
 
 const MOTION_RECENT_MS = 30_000;
+
+/**
+ * The dogs (Biscuit and Pip: where they are, awake or resting) are the demo family's. A house
+ * without dogs keeps them off every map: unless BURROW_MAP_DOGS is on (on, 1, true, yes), the map
+ * state carries `dogs: null`, so the wall, the panel and the family Map draw no dogs and their key
+ * names none. The sightings table and its export stay as they are either way.
+ */
+export function mapDogsEnabled(env: Record<string, string | undefined> = process.env): boolean {
+  const raw = env.BURROW_MAP_DOGS?.trim().toLowerCase();
+  return raw === 'on' || raw === '1' || raw === 'true' || raw === 'yes';
+}
 const DOG_RESTING_MS = 20 * 60 * 1_000;
 // Camera slug (`sensor.<slug>_dog_active_count`) to the WarmNest room it watches. The slugs are
 // the demo house's cameras; WarmNest has none yet.
@@ -766,7 +777,7 @@ function state(
     )),
     spells: visibleMapSpells(db, includeAdultSpells),
     spellZones: SPELL_ZONES,
-    dogs: dogPresence(db, client, at),
+    dogs: mapDogsEnabled() ? dogPresence(db, client, at) : null,
   };
 }
 
