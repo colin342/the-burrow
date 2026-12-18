@@ -14,7 +14,7 @@ import { dayOf, shiftDay, startOfDay, tz } from '../modules/calendar/time.ts';
 import type { CalendarFeed } from '../modules/calendar/types.ts';
 import { WALL_EXPANSION_PLACEMENTS } from '../modules/map/placement-migration.ts';
 import { ROOM_BY_ID } from '../modules/map/rooms.ts';
-import { deriveMapKind, houseDisplayName, mapSeedAreas } from '../modules/map/seed.ts';
+import { MAP_AREA_ROOMS, deriveMapKind, houseDisplayName, mapSeedAreas } from '../modules/map/seed.ts';
 import { ROOM_NAMES as MUSIC_ROOM_NAMES, type MusicItem } from '../modules/music/store.ts';
 import { agoWords, type StoredItem } from '../modules/pensieve/items.ts';
 import type { LibraryYear } from '../modules/pensieve/sync.ts';
@@ -1158,26 +1158,7 @@ export function demoMapEntities(visibleOnly = false): DemoMapEntityRow[] {
     const areaByEntity = new Map<string, string>();
     const norm = (v: string) =>
       v.trim().toLowerCase().replaceAll(/[^a-z0-9]+/g, '_').replaceAll(/^_+|_+$/g, '');
-    const AREA_TO_ROOM: Record<string, string> = {
-      kitchen: 'kitchen',
-      living_room: 'living',
-      dining_room: 'dining',
-      entry: 'entry',
-      study: 'study',
-      pantry: 'pantry',
-      guest_bathroom: 'guest-bath',
-      front_porch: 'porch',
-      garage: 'garage',
-      stairs: 'stairs1',
-      upstairs_hall: 'hallway',
-      primary_bedroom: 'master',
-      primary_bath: 'master-bath',
-      kids_room_1: 'kids-1',
-      kids_room_2: 'kids-2',
-      family_bath: 'bath',
-      laundry: 'laundry',
-      playroom: 'playroom',
-    };
+    const AREA_TO_ROOM: Readonly<Record<string, string>> = MAP_AREA_ROOMS;
     for (const [areaName, ids] of Object.entries(areas)) {
       const roomId = AREA_TO_ROOM[norm(areaName)];
       if (roomId) {

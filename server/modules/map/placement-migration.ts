@@ -99,40 +99,43 @@ export function migrateSameWallsMapPlacements(db: DB): void {
 }
 
 /**
- * Frozen coordinates for map/012_wall_expansion across the generic 2-floor sample house.
- * Every point lies strictly inside its room's polygon and spaces >= 64 px apart on the 1920x1080 wall.
+ * Coordinates for map/012_wall_expansion (and the demo house's explicit placements), on the
+ * WarmNest plan. Every point lies strictly inside its room's polygon and spaces >= 64 px apart on
+ * the 1920x1080 wall. The upstream sample house's rooms were re-homed: dining and the patio to the
+ * living room, the porch to the entrance, the stairs to the kitchen (its stair), the kids' rooms to
+ * the spare bedroom and the dressing, the playroom to the extra room, the primary bath to the bathroom.
  */
 export const WALL_EXPANSION_PLACEMENTS: readonly (readonly [string, string, 1 | 2, number, number])[] = [
-  // Floor 1 individual bulbs
-  ['light.starter_garage', 'garage', 1, 28, 70],
-  ['light.starter_entry', 'entry', 1, 52, 65],
-  ['light.starter_stairs_lower', 'stairs1', 1, 70, 59],
-  ['light.starter_porch', 'porch', 1, 65, 91],
-  ['light.starter_patio', 'dining', 1, 24, 20],
+  // Floor 1 individual bulbs (WarmNest rooms; the starter ids are the demo house's)
+  ['light.starter_garage', 'garage', 1, 37.4, 14],
+  ['light.starter_entry', 'entry', 1, 67.8, 23],
+  ['light.starter_stairs_lower', 'kitchen', 1, 31.5, 39],
+  ['light.starter_porch', 'entry', 1, 67.8, 16],
+  ['light.starter_patio', 'living', 1, 60, 70],
   // Floor 2 individual bulbs
-  ['light.starter_hall_north', 'hallway', 2, 52, 48],
-  ['light.starter_hall_south', 'hallway', 2, 52, 65],
-  ['light.starter_stairs_upper', 'stairs2', 2, 74, 46],
-  ['light.kids_room_2_1', 'kids-2', 2, 68, 65],
-  ['light.kids_room_2_2', 'kids-2', 2, 80, 65],
-  ['light.kids_room_1_1', 'kids-1', 2, 22, 48],
-  ['light.kids_room_1_2', 'kids-1', 2, 33, 48],
-  ['light.family_bath_1', 'bath', 2, 32, 64],
-  ['light.family_bath_2', 'bath', 2, 38, 64],
+  ['light.starter_hall_north', 'hallway', 2, 48.5, 49.5],
+  ['light.starter_hall_south', 'hallway', 2, 55.5, 49.5],
+  ['light.starter_stairs_upper', 'dressing', 2, 31.5, 55],
+  ['light.kids_room_2_1', 'dressing', 2, 40, 52],
+  ['light.kids_room_2_2', 'dressing', 2, 40, 62],
+  ['light.kids_room_1_1', 'spare-bedroom', 2, 52, 33],
+  ['light.kids_room_1_2', 'spare-bedroom', 2, 64, 33],
+  ['light.family_bath_1', 'bath', 2, 33, 32],
+  ['light.family_bath_2', 'bath', 2, 41, 32],
   // Sonos speakers
-  ['media_player.starter_kitchen', 'kitchen', 1, 48, 30],
-  ['media_player.starter_living', 'living', 1, 74, 42],
-  ['media_player.starter_primary_bedroom', 'master', 2, 35, 30],
-  ['media_player.starter_primary_bath', 'master-bath', 2, 73, 26],
-  ['media_player.starter_playroom', 'playroom', 2, 22, 80],
-  ['media_player.starter_kids_2', 'kids-2', 2, 74, 78],
-  ['media_player.starter_kids_1', 'kids-1', 2, 28, 53],
+  ['media_player.starter_kitchen', 'kitchen', 1, 40, 62],
+  ['media_player.starter_living', 'living', 1, 52, 50],
+  ['media_player.starter_primary_bedroom', 'master', 2, 60, 66],
+  ['media_player.starter_primary_bath', 'bath', 2, 37, 41],
+  ['media_player.starter_playroom', 'study', 1, 52, 14],
+  ['media_player.starter_kids_2', 'dressing', 2, 36, 70],
+  ['media_player.starter_kids_1', 'spare-bedroom', 2, 58, 42],
   // Common-area cameras
-  ['camera.starter_entry', 'entry', 1, 52, 80],
-  ['camera.starter_dining', 'dining', 1, 24, 32],
-  ['camera.starter_stairs', 'stairs1', 1, 80, 59],
-  ['camera.starter_hallway', 'hallway', 2, 52, 80],
-  ['camera.playroom', 'playroom', 2, 34, 80],
+  ['camera.starter_entry', 'entry', 1, 67.8, 31],
+  ['camera.starter_dining', 'living', 1, 66, 62],
+  ['camera.starter_stairs', 'kitchen', 1, 31.5, 48],
+  ['camera.starter_hallway', 'hallway', 2, 63, 49.5],
+  ['camera.playroom', 'study', 1, 60, 28],
 ];
 
 /** Called once by map/012_wall_expansion, inside the schema ledger transaction. */

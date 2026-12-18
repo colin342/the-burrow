@@ -56,32 +56,45 @@ const DOOR_CLASSES = new Set([
 ]);
 const MOTION_CLASSES = new Set(['motion', 'occupancy']);
 
-const AREA_ROOMS: Readonly<Record<string, string>> = {
+/**
+ * Home Assistant area (normalised: lower case, `_` between words) to WarmNest Map room. The
+ * WarmNest names come first; a few generic aliases follow so a house that names its areas the
+ * usual English way still lands in the right room.
+ */
+export const MAP_AREA_ROOMS: Readonly<Record<string, string>> = {
+  // ground floor (Gelijkvloers)
+  garage: 'garage',
+  extra_room: 'study',
+  entrance: 'entry',
   kitchen: 'kitchen',
   living_room: 'living',
-  dining_room: 'dining',
-  entry: 'entry',
-  guest_bathroom: 'guest-bath',
-  pantry: 'pantry',
+  toilet: 'guest-bath',
+  side_kitchen: 'pantry',
+  // upstairs (Verdieping)
+  bathroom: 'bath',
+  spare_bedroom: 'spare-bedroom',
+  dressing_hall: 'dressing',
+  dressing: 'dressing',
+  hall: 'hallway',
+  bedroom: 'master',
+  // generic aliases
   study: 'study',
-  porch: 'porch',
-  front_porch: 'porch',
-  garage: 'garage',
-  stairs: 'stairs1',
-  hallway: 'hallway',
+  office: 'study',
+  entry: 'entry',
+  hallway_downstairs: 'entry',
+  living: 'living',
+  guest_bathroom: 'guest-bath',
+  wc: 'guest-bath',
+  pantry: 'pantry',
+  utility_room: 'pantry',
   upstairs_hall: 'hallway',
+  hallway: 'hallway',
+  landing: 'hallway',
   master_bedroom: 'master',
   primary_bedroom: 'master',
-  master_bathroom: 'master-bath',
-  primary_bath: 'master-bath',
-  kids_room_1: 'kids-1',
-  kids_room_2: 'kids-2',
-  family_bath: 'bath',
-  kid_bathroom: 'bath',
-  laundry: 'laundry',
-  playroom: 'playroom',
-  g: 'master',
+  guest_room: 'spare-bedroom',
 };
+const AREA_ROOMS = MAP_AREA_ROOMS;
 
 const ROOM_BY_ID: ReadonlyMap<string, MapRoom> = new Map(
   ROOMS.map((room) => [room.id, room]),
@@ -129,35 +142,37 @@ function areaByEntity(areas: HAAreas): Map<string, string | null> {
 
 function cameraPlacement(entityId: string): Placement | undefined {
   const objectId = entityId.slice(entityId.indexOf('.') + 1);
+  // The demo house's cameras, on the WarmNest rooms (the front step is watched from the entrance,
+  // the backyard through the living room's back window).
   if (objectId === 'starter_porch' || objectId.startsWith('starter_porch_')) {
-    return { room: 'porch', floor: 1, x: 52, y: 91 };
+    return { room: 'entry', floor: 1, x: 67.8, y: 9 };
   }
   if (objectId === 'backyard' || objectId.startsWith('backyard_')) {
-    return { room: 'porch', floor: 1, x: 80, y: 91 };
+    return { room: 'living', floor: 1, x: 69, y: 66 };
   }
   if (objectId === 'starter_kitchen' || objectId.startsWith('starter_kitchen_')) {
-    return { room: 'kitchen', floor: 1, x: 38, y: 16 };
+    return { room: 'kitchen', floor: 1, x: 38, y: 40 };
   }
   if (objectId.startsWith('starter_dining') || objectId.startsWith('dining')) {
-    return { room: 'dining', floor: 1, x: 24, y: 32 };
+    return { room: 'living', floor: 1, x: 66, y: 62 };
   }
   if (objectId === 'starter_stairs' || objectId.startsWith('starter_stairs_')) {
-    return { room: 'stairs1', floor: 1, x: 80, y: 59 };
+    return { room: 'kitchen', floor: 1, x: 31.5, y: 48 };
   }
   if (objectId === 'starter_entry' || objectId.startsWith('starter_entry_')) {
-    return { room: 'entry', floor: 1, x: 52, y: 80 };
+    return { room: 'entry', floor: 1, x: 67.8, y: 31 };
   }
   if (objectId === 'starter_hallway' || objectId.startsWith('starter_hallway_')) {
-    return { room: 'hallway', floor: 2, x: 52, y: 80 };
+    return { room: 'hallway', floor: 2, x: 63, y: 49.5 };
   }
   if (
     objectId === 'kids_room_1'
     || objectId.startsWith('kids_room_1_')
   ) {
-    return { room: 'kids-1', floor: 2, x: 28, y: 48 };
+    return { room: 'spare-bedroom', floor: 2, x: 66, y: 40 };
   }
   if (objectId === 'playroom' || objectId.startsWith('playroom_') || objectId === 'study' || objectId.startsWith('study_')) {
-    return { room: 'playroom', floor: 2, x: 34, y: 80 };
+    return { room: 'study', floor: 1, x: 60, y: 28 };
   }
   return undefined;
 }

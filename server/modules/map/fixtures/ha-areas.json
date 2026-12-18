@@ -1,5 +1,28 @@
 {
   "areas": {
+    "Garage": [
+      "light.starter_garage",
+      "binary_sensor.garage_door_opening"
+    ],
+    "Extra Room": [
+      "light.study_desk_lamp",
+      "switch.study_fan",
+      "light.playroom_ceiling",
+      "switch.playroom_fan",
+      "media_player.starter_playroom",
+      "camera.playroom",
+      "binary_sensor.playroom_motion",
+      "sensor.playroom_temperature"
+    ],
+    "Entrance": [
+      "light.starter_entry",
+      "light.entry_pendant",
+      "camera.starter_entry",
+      "binary_sensor.front_door_opening",
+      "light.starter_porch",
+      "switch.porch_string_lights",
+      "camera.starter_porch"
+    ],
     "Kitchen": [
       "light.kitchen_main",
       "light.kitchen_island",
@@ -7,7 +30,10 @@
       "camera.starter_kitchen",
       "binary_sensor.starter_kitchen_motion",
       "binary_sensor.kitchen_pet_occupancy",
-      "sensor.kitchen_temperature"
+      "sensor.kitchen_temperature",
+      "light.starter_stairs_lower",
+      "camera.starter_stairs",
+      "binary_sensor.starter_stairs_occupancy"
     ],
     "Living Room": [
       "light.living_room_main",
@@ -17,96 +43,58 @@
       "remote.starter_living_tv",
       "binary_sensor.living_room_motion",
       "sensor.living_room_temperature",
-      "scene.movie_time"
-    ],
-    "Dining Room": [
+      "scene.movie_time",
       "light.dining_room_chandelier",
       "light.starter_patio",
       "media_player.starter_dining_room",
       "camera.starter_dining",
       "binary_sensor.back_door_opening"
     ],
-    "Entry": [
-      "light.starter_entry",
-      "light.entry_pendant",
-      "camera.starter_entry",
-      "binary_sensor.front_door_opening"
-    ],
-    "Study": [
-      "light.study_desk_lamp",
-      "switch.study_fan"
-    ],
-    "Pantry": [
-      "light.starter_pantry_ceiling",
-      "binary_sensor.starter_pantry_motion",
-      "sensor.starter_pantry_temperature"
-    ],
-    "Guest Bathroom": [
+    "Toilet": [
       "light.guest_bath_vanity",
       "binary_sensor.starter_guest_bath_motion",
       "sensor.starter_guest_bath_temperature"
     ],
-    "Front Porch": [
-      "light.starter_porch",
-      "switch.porch_string_lights",
-      "camera.starter_porch"
+    "Side Kitchen": [
+      "light.starter_pantry_ceiling",
+      "binary_sensor.starter_pantry_motion",
+      "sensor.starter_pantry_temperature",
+      "light.laundry_ceiling"
     ],
-    "Garage": [
-      "light.starter_garage",
-      "binary_sensor.garage_door_opening"
-    ],
-    "Stairs": [
-      "light.starter_stairs_lower",
-      "camera.starter_stairs",
-      "binary_sensor.starter_stairs_occupancy"
-    ],
-    "Upstairs Hall": [
-      "light.starter_hall_north",
-      "light.starter_hall_south",
-      "light.starter_stairs_upper",
-      "camera.starter_hallway"
-    ],
-    "Primary Bedroom": [
-      "light.primary_bedroom_main",
-      "light.primary_bed_north",
-      "light.primary_bed_south",
-      "media_player.starter_primary_bedroom",
-      "sensor.master_bedroom_temperature",
-      "script.goodnight_house"
-    ],
-    "Primary Bath": [
+    "Bathroom": [
       "light.primary_bath_vanity",
       "media_player.starter_primary_bath",
       "binary_sensor.starter_primary_bath_motion",
-      "sensor.starter_primary_bath_temperature"
+      "sensor.starter_primary_bath_temperature",
+      "light.family_bath_1",
+      "light.family_bath_2"
     ],
-    "Kids Room 1": [
+    "Spare Bedroom": [
       "light.kids_room_1_1",
       "light.kids_room_1_2",
       "media_player.starter_kids_1",
       "camera.kids_room_1",
       "sensor.kids_room_1_temperature"
     ],
-    "Kids Room 2": [
+    "Dressing Hall": [
       "light.kids_room_2_1",
       "light.kids_room_2_2",
       "media_player.starter_kids_2",
       "sensor.kids_room_2_temperature"
     ],
-    "Family Bath": [
-      "light.family_bath_1",
-      "light.family_bath_2"
+    "Hall": [
+      "light.starter_hall_north",
+      "light.starter_hall_south",
+      "light.starter_stairs_upper",
+      "camera.starter_hallway"
     ],
-    "Laundry": [
-      "light.laundry_ceiling"
-    ],
-    "Playroom": [
-      "light.playroom_ceiling",
-      "switch.playroom_fan",
-      "media_player.starter_playroom",
-      "camera.playroom",
-      "binary_sensor.playroom_motion",
-      "sensor.playroom_temperature"
+    "Bedroom": [
+      "light.primary_bedroom_main",
+      "light.primary_bed_north",
+      "light.primary_bed_south",
+      "media_player.starter_primary_bedroom",
+      "sensor.master_bedroom_temperature",
+      "script.goodnight_house"
     ]
   }
 }

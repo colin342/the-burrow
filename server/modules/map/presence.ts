@@ -18,23 +18,23 @@ import type { HAState, HASync } from '../../ha.ts';
  * Camera slug (as in `sensor.<camera>_person_active_count`) to the Map room it
  * watches, or null for a camera that looks outside any room. The slugs are the
  * dogs' cameras (`DOG_SENSOR_ROOMS`), kept as a separate table so where people
- * are can differ from where the dogs are: the front door camera sees the porch
- * step, so a visitor there is on the porch, never inside the house. This table
- * is never sent to a client.
+ * are can differ from where the dogs are: the front door camera sees the front
+ * step outside the entrance (WarmNest has no porch room), so a visitor there is
+ * in no room at all, never inside the house. This table is never sent to a client.
  */
 export const PERSON_SENSOR_ROOMS = {
-  dining: 'dining',
-  dining2: 'dining',
-  front_door: 'porch',
+  dining: 'living',
+  dining2: 'living',
+  front_door: null,
   backyard: null,
-  stairs: 'stairs1',
+  stairs: 'kitchen',
   hallway_1: 'hallway',
   hallway_2: 'hallway',
-  littles_room: 'kids-1',
-  kids_room_1: 'kids-1',
-  kids_room_2: 'kids-2',
+  littles_room: 'spare-bedroom',
+  kids_room_1: 'spare-bedroom',
+  kids_room_2: 'dressing',
   kitchen: 'kitchen',
-  playroom: 'playroom',
+  playroom: 'study',
   study: 'study',
 } as const satisfies Record<string, string | null>;
 

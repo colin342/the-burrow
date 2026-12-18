@@ -70,19 +70,21 @@ const FLOORS = ([1, 2] as const).map((floor) => ({
 
 const MOTION_RECENT_MS = 30_000;
 const DOG_RESTING_MS = 20 * 60 * 1_000;
+// Camera slug (`sensor.<slug>_dog_active_count`) to the WarmNest room it watches. The slugs are
+// the demo house's cameras; WarmNest has none yet.
 export const DOG_SENSOR_ROOMS = {
-  dining: 'dining',
-  dining2: 'dining',
+  dining: 'living',
+  dining2: 'living',
   front_door: 'entry',
   backyard: null,
-  stairs: 'stairs1',
+  stairs: 'kitchen',
   hallway_1: 'hallway',
   hallway_2: 'hallway',
-  littles_room: 'kids-1',
-  kids_room_1: 'kids-1',
-  kids_room_2: 'kids-2',
+  littles_room: 'spare-bedroom',
+  kids_room_1: 'spare-bedroom',
+  kids_room_2: 'dressing',
   kitchen: 'kitchen',
-  playroom: 'playroom',
+  playroom: 'study',
   study: 'study',
 } as const satisfies Record<string, string | null>;
 const PANEL_ACTOR = {
