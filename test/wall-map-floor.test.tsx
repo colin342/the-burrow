@@ -713,10 +713,11 @@ describe('ink (ISC-2, the strokes): drawn in on "in", wiped on "out", inside the
       const drawEnds = strokes('in', floor).map((s) => ms(s.props.style['--d']) + ms(s.props.style['--dur']));
       expect(Math.max(...drawEnds)).toBeLessThanOrEqual(WALL_MAP_DRAW_MS);
       // it takes the time it is given: the lowest wall lands when the schedule says the bottom of the
-      // drawing lands (each floor is centred on its canvas, so the shorter upstairs ends higher up)
+      // drawing lands (floors are aligned at the front of the house, so the shorter upstairs ends
+      // about half way down the canvas)
       const lowest = Math.max(...PLAN_INK[floor].filter((sh) => sh.tone === 'wall').map((sh) => sh.at)) / 1067;
       expect(Math.max(...drawEnds)).toBeGreaterThanOrEqual(Math.floor(WALL_MAP_DRAW_MS * (1250 + 650 * lowest) / 2400));
-      expect(lowest).toBeGreaterThan(.7);
+      expect(lowest).toBeGreaterThan(.5);
       const wipeEnds = strokes('out', floor).map((s) => ms(s.props.style['--dx']) + ms(s.props.style['--dur']));
       expect(Math.max(...wipeEnds)).toBeLessThanOrEqual(WALL_MAP_WIPE_MS);
     }
@@ -1587,7 +1588,7 @@ describe('ISC-20 walkable: a footprint falls only on open floor inside its own w
     expect(FURNITURE.map((f) => f.id)).toContain('bedroom-wardrobe');
     expect(FURNITURE.map((f) => f.id)).toContain('dressing-closet');
     // the living room's curved bar is read by its outline, not its bounding box
-    expect(FURNITURE.find((f) => f.id === 'living-bar')!.shape.length).toBeGreaterThan(6);
+    expect(FURNITURE.find((f) => f.id === 'living-fireplace')!.shape.length).toBeGreaterThan(6);
     for (const room of ROOMS) expect(ROOM_POLYGONS[room.id]?.polygon.length ?? 0, room.id).toBeGreaterThanOrEqual(4);
   });
 

@@ -1,42 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="271.6" height="213.9" viewBox="487.9 282.1 271.6 213.9">
+<svg xmlns="http://www.w3.org/2000/svg" width="271.6" height="213.9" viewBox="487.9 72.8 271.6 213.9">
 <rect x="0" y="0" width="1067" height="1067" fill="#f7f1e6"/>
 <g fill="none" stroke="#2d2923" stroke-width="6" stroke-linecap="square">
-<path data-wall="f2-ext-h0000-a" d="M306.9 282.1L427.8 282.1"/>
-<path data-wall="f2-ext-h0000-b" d="M637.36 282.1L759.5 282.1"/>
-<path data-wall="f2-ext-v0000" d="M306.9 282.1L306.9 784.3"/>
-<path data-wall="f2-ext-v0730" d="M759.5 282.1L759.5 784.3"/>
-<path data-wall="f2-ext-h0810" d="M306.9 784.3L759.5 784.3"/>
-<path data-wall="f2-ext-h0000-c" d="M483.6 282.1L492.28 282.1"/>
+<path data-wall="f2-ext-h0000-a" d="M306.9 72.85L427.8 72.85"/>
+<path data-wall="f2-ext-h0000-b" d="M637.36 72.85L759.5 72.85"/>
+<path data-wall="f2-ext-v0000" d="M306.9 72.85L306.9 575.05"/>
+<path data-wall="f2-ext-v0730" d="M759.5 72.85L759.5 575.05"/>
+<path data-wall="f2-ext-h0810" d="M306.9 575.05L759.5 575.05"/>
+<path data-wall="f2-ext-h0000-c" d="M483.6 72.85L492.28 72.85"/>
 </g>
 <g fill="none" stroke="#2d2923" stroke-width="4" stroke-linecap="square">
-<path data-wall="f2-int-v0292" d="M487.94 282.1L487.94 496"/>
-<path data-wall="f2-int-h0345-a" d="M306.9 496L386.26 496"/>
-<path data-wall="f2-int-h0345-b" d="M433.38 496L583.42 496"/>
-<path data-wall="f2-int-h0345-c" d="M630.54 496L759.5 496"/>
-<path data-wall="f2-int-h0450-a" d="M492.9 561.1L583.42 561.1"/>
-<path data-wall="f2-int-h0450-b" d="M630.54 561.1L759.5 561.1"/>
-<path data-wall="f2-int-v0300" d="M492.9 561.1L492.9 784.3"/>
+<path data-wall="f2-int-v0292" d="M487.94 72.85L487.94 286.75"/>
+<path data-wall="f2-int-h0345-a" d="M306.9 286.75L386.26 286.75"/>
+<path data-wall="f2-int-h0345-b" d="M433.38 286.75L583.42 286.75"/>
+<path data-wall="f2-int-h0345-c" d="M630.54 286.75L759.5 286.75"/>
+<path data-wall="f2-int-h0450-a" d="M492.9 351.85L583.42 351.85"/>
+<path data-wall="f2-int-h0450-b" d="M630.54 351.85L759.5 351.85"/>
+<path data-wall="f2-int-v0300" d="M492.9 351.85L492.9 575.05"/>
 </g>
 <g fill="none" stroke="#625647" stroke-width="1.667">
-<path data-opening="bath_window" data-kind="window" d="M427.8 282.1L483.6 282.1" stroke="#567e86" stroke-width="2.5"/>
-<path data-opening="spare_window" data-kind="window" d="M492.28 282.1L637.36 282.1" stroke="#567e86" stroke-width="2.5"/>
+<path data-opening="bath_window" data-kind="window" d="M427.8 72.85L483.6 72.85" stroke="#567e86" stroke-width="2.5"/>
+<path data-opening="spare_window" data-kind="window" d="M492.28 72.85L637.36 72.85" stroke="#567e86" stroke-width="2.5"/>
 <g data-opening="bath_door" data-kind="door">
-<path data-door-leaf="bath_door" d="M386.26 496L386.26 448.88" stroke-width="2.083"/>
-<path data-door-swing="bath_door" d="M433.38 496A47.12 47.12 0 0 0 386.26 448.88" stroke-width="0.917"/>
-<circle cx="386.26" cy="496" r="1.417" fill="#625647"/>
+<path data-door-leaf="bath_door" d="M386.26 286.75L386.26 239.63" stroke-width="2.083"/>
+<path data-door-swing="bath_door" d="M433.38 286.75A47.12 47.12 0 0 0 386.26 239.63" stroke-width="0.917"/>
+<circle cx="386.26" cy="286.75" r="1.417" fill="#625647"/>
 </g>
 <g data-opening="spare_door" data-kind="door">
-<path data-door-leaf="spare_door" d="M583.42 496L583.42 448.88" stroke-width="2.083"/>
-<path data-door-swing="spare_door" d="M630.54 496A47.12 47.12 0 0 0 583.42 448.88" stroke-width="0.917"/>
-<circle cx="583.42" cy="496" r="1.417" fill="#625647"/>
+<path data-door-leaf="spare_door" d="M583.42 286.75L583.42 239.63" stroke-width="2.083"/>
+<path data-door-swing="spare_door" d="M630.54 286.75A47.12 47.12 0 0 0 583.42 239.63" stroke-width="0.917"/>
+<circle cx="583.42" cy="286.75" r="1.417" fill="#625647"/>
 </g>
 <g data-opening="bedroom_door" data-kind="door">
-<path data-door-leaf="bedroom_door" d="M583.42 561.1L583.42 608.22" stroke-width="2.083"/>
-<path data-door-swing="bedroom_door" d="M630.54 561.1A47.12 47.12 0 0 1 583.42 608.22" stroke-width="0.917"/>
-<circle cx="583.42" cy="561.1" r="1.417" fill="#625647"/>
+<path data-door-leaf="bedroom_door" d="M583.42 351.85L583.42 398.97" stroke-width="2.083"/>
+<path data-door-swing="bedroom_door" d="M630.54 351.85A47.12 47.12 0 0 1 583.42 398.97" stroke-width="0.917"/>
+<circle cx="583.42" cy="351.85" r="1.417" fill="#625647"/>
 </g>
 </g>
-<g data-furniture="stairs" data-kind="stairs" data-facing="0" transform="translate(336.97 629.61) rotate(0)" fill="none" stroke="#766d60" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<g data-furniture="stairs" data-kind="stairs" data-facing="0" transform="translate(336.97 420.36) rotate(0)" fill="none" stroke="#766d60" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
 <rect data-footprint="stairs" x="-30.07" y="-74.09" width="60.14" height="148.18" fill="none" stroke="none"/>
 <g data-symbol-part="stairs">
 <rect data-stair-outline="stairs" x="-30.07" y="-74.09" width="60.14" height="148.18"/>
@@ -48,7 +48,7 @@
 <path data-stair-tread="6" d="M-30.07 52.921L30.07 52.921"/>
 </g>
 </g>
-<g data-furniture="cozy-stairs" data-kind="stairs" data-facing="0" transform="translate(700.6 539.4) rotate(0)" fill="none" stroke="#766d60" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<g data-furniture="cozy-stairs" data-kind="stairs" data-facing="0" transform="translate(700.6 330.15) rotate(0)" fill="none" stroke="#766d60" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
 <rect data-footprint="cozy-stairs" x="-58.9" y="-21.7" width="117.8" height="43.4" fill="none" stroke="none"/>
 <g data-symbol-part="stairs">
 <rect data-stair-outline="cozy-stairs" x="-58.9" y="-21.7" width="117.8" height="43.4"/>
@@ -59,21 +59,21 @@
 <path data-stair-tread="5" d="M39.267 -21.7L39.267 21.7"/>
 </g>
 </g>
-<g data-furniture="dressing-closet" data-kind="closet" data-facing="0" transform="translate(466.55 720.44) rotate(0)" fill="none" stroke="#766d60" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<g data-furniture="dressing-closet" data-kind="closet" data-facing="0" transform="translate(466.55 511.19) rotate(0)" fill="none" stroke="#766d60" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
 <rect data-footprint="dressing-closet" x="-22.63" y="-60.14" width="45.26" height="120.28" fill="none" stroke="none"/>
 <g data-symbol-part="closet">
 <rect x="-22.63" y="-60.14" width="45.26" height="120.28"/>
 <path d="M-22.63 -60.14L22.63 60.14"/>
 </g>
 </g>
-<g data-furniture="bedroom-wardrobe" data-kind="wardrobe" data-facing="0" transform="translate(516.46 672.7) rotate(0)" fill="none" stroke="#766d60" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<g data-furniture="bedroom-wardrobe" data-kind="wardrobe" data-facing="0" transform="translate(516.46 463.45) rotate(0)" fill="none" stroke="#766d60" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
 <rect data-footprint="bedroom-wardrobe" x="-19.84" y="-107.88" width="39.68" height="215.76" fill="none" stroke="none"/>
 <g data-symbol-part="wardrobe">
 <rect x="-19.84" y="-107.88" width="39.68" height="215.76"/>
 <path d="M-19.84 -107.88L19.84 107.88"/>
 </g>
 </g>
-<g data-furniture="attic-hatch" data-kind="hatch" data-facing="0" transform="translate(346.58 521.42) rotate(0)" fill="none" stroke="#766d60" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<g data-furniture="attic-hatch" data-kind="hatch" data-facing="0" transform="translate(346.58 312.17) rotate(0)" fill="none" stroke="#766d60" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
 <rect data-footprint="attic-hatch" x="-35.96" y="-21.7" width="71.92" height="43.4" fill="none" stroke="none"/>
 <g data-symbol-part="hatch">
 <path data-hatch="attic-hatch" d="M-35.96 -21.7L-26.04 -21.7M-16.12 -21.7L-6.2 -21.7M3.72 -21.7L13.64 -21.7M23.56 -21.7L33.48 -21.7M35.96 -21.7L35.96 -11.78M35.96 -1.86L35.96 8.06M35.96 17.98L35.96 21.7M35.96 21.7L26.04 21.7M16.12 21.7L6.2 21.7M-3.72 21.7L-13.64 21.7M-23.56 21.7L-33.48 21.7M-35.96 21.7L-35.96 11.78M-35.96 1.86L-35.96 -8.06M-35.96 -17.98L-35.96 -21.7"/>

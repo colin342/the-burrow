@@ -101,15 +101,15 @@
 <path d="M-18.29 -32.86L-18.29 32.86"/>
 </g>
 </g>
-<g data-furniture="living-bar" data-kind="bar" data-facing="0" transform="translate(526.38 529.79) rotate(0)" fill="none" stroke="#766d60" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-<rect data-footprint="living-bar" x="-29.76" y="-73.16" width="59.52" height="146.32" fill="none" stroke="none"/>
-<g data-symbol-part="bar">
-<path data-counter-outline="living-bar" d="M-29.76 -73.16L-11.78 -73.16L-11.78 -34.1L-11.618 -26.367L-11.131 -19.133L-10.32 -12.398L-9.184 -6.161L-7.723 -0.424L-5.938 4.815L-3.829 9.554L-1.395 13.795L1.364 17.537L4.447 20.78L7.854 23.524L11.586 25.769L15.643 27.515L20.024 28.762L24.73 29.511L29.76 29.76L29.76 73.16L-29.76 73.16Z"/>
+<g data-furniture="living-fireplace" data-kind="fireplace" data-facing="0" transform="translate(526.38 529.79) rotate(0)" fill="none" stroke="#766d60" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<rect data-footprint="living-fireplace" x="-29.76" y="-73.16" width="59.52" height="146.32" fill="none" stroke="none"/>
+<g data-symbol-part="fireplace">
+<path data-counter-outline="living-fireplace" d="M-29.76 -73.16L-11.78 -73.16L-11.78 -34.1L-11.618 -26.367L-11.131 -19.133L-10.32 -12.398L-9.184 -6.161L-7.723 -0.424L-5.938 4.815L-3.829 9.554L-1.395 13.795L1.364 17.537L4.447 20.78L7.854 23.524L11.586 25.769L15.643 27.515L20.024 28.762L24.73 29.511L29.76 29.76L29.76 73.16L-29.76 73.16Z"/>
 </g>
 </g>
-<g data-furniture="living-chimney" data-kind="chimney" data-facing="0" transform="translate(748.34 581.25) rotate(0)" fill="none" stroke="#766d60" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-<rect data-footprint="living-chimney" x="-7.44" y="-21.7" width="14.88" height="43.4" fill="none" stroke="none"/>
-<g data-symbol-part="chimney">
+<g data-furniture="living-pillar" data-kind="pillar" data-facing="0" transform="translate(748.34 581.25) rotate(0)" fill="none" stroke="#766d60" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<rect data-footprint="living-pillar" x="-7.44" y="-21.7" width="14.88" height="43.4" fill="none" stroke="none"/>
+<g data-symbol-part="pillar">
 <rect x="-7.44" y="-21.7" width="14.88" height="43.4"/>
 <path d="M-7.44 -21.7L7.44 21.7"/>
 </g>

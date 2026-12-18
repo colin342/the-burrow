@@ -240,28 +240,28 @@ export const MAP_PLAN = {
       "polygon": [
         {
           "x": 306.9,
-          "y": 282.1
+          "y": 72.8
         },
         {
           "x": 487.9,
-          "y": 282.1
+          "y": 72.8
         },
         {
           "x": 487.9,
-          "y": 496
+          "y": 286.8
         },
         {
           "x": 306.9,
-          "y": 496
+          "y": 286.8
         }
       ],
       "center": {
         "x": 397.4,
-        "y": 389.1
+        "y": 179.8
       },
       "crop": {
         "x": 306.9,
-        "y": 282.1,
+        "y": 72.8,
         "w": 181,
         "h": 213.9
       }
@@ -271,28 +271,28 @@ export const MAP_PLAN = {
       "polygon": [
         {
           "x": 487.9,
-          "y": 282.1
+          "y": 72.8
         },
         {
           "x": 759.5,
-          "y": 282.1
+          "y": 72.8
         },
         {
           "x": 759.5,
-          "y": 496
+          "y": 286.8
         },
         {
           "x": 487.9,
-          "y": 496
+          "y": 286.8
         }
       ],
       "center": {
         "x": 623.7,
-        "y": 389.1
+        "y": 179.8
       },
       "crop": {
         "x": 487.9,
-        "y": 282.1,
+        "y": 72.8,
         "w": 271.6,
         "h": 213.9
       }
@@ -302,28 +302,28 @@ export const MAP_PLAN = {
       "polygon": [
         {
           "x": 306.9,
-          "y": 496
+          "y": 286.8
         },
         {
           "x": 492.9,
-          "y": 496
+          "y": 286.8
         },
         {
           "x": 492.9,
-          "y": 784.3
+          "y": 575
         },
         {
           "x": 306.9,
-          "y": 784.3
+          "y": 575
         }
       ],
       "center": {
         "x": 406.1,
-        "y": 610.7
+        "y": 401.4
       },
       "crop": {
         "x": 306.9,
-        "y": 496,
+        "y": 286.8,
         "w": 186,
         "h": 288.3
       }
@@ -333,28 +333,28 @@ export const MAP_PLAN = {
       "polygon": [
         {
           "x": 492.9,
-          "y": 496
+          "y": 286.8
         },
         {
           "x": 759.5,
-          "y": 496
+          "y": 286.8
         },
         {
           "x": 759.5,
-          "y": 561.1
+          "y": 351.8
         },
         {
           "x": 492.9,
-          "y": 561.1
+          "y": 351.8
         }
       ],
       "center": {
         "x": 567.3,
-        "y": 528.9
+        "y": 319.6
       },
       "crop": {
         "x": 492.9,
-        "y": 496,
+        "y": 286.8,
         "w": 266.6,
         "h": 65.1
       }
@@ -364,28 +364,28 @@ export const MAP_PLAN = {
       "polygon": [
         {
           "x": 492.9,
-          "y": 561.1
+          "y": 351.8
         },
         {
           "x": 759.5,
-          "y": 561.1
+          "y": 351.8
         },
         {
           "x": 759.5,
-          "y": 784.3
+          "y": 575
         },
         {
           "x": 492.9,
-          "y": 784.3
+          "y": 575
         }
       ],
       "center": {
         "x": 647.9,
-        "y": 678.9
+        "y": 469.7
       },
       "crop": {
         "x": 492.9,
-        "y": 561.1,
+        "y": 351.8,
         "w": 266.6,
         "h": 223.2
       }
@@ -507,7 +507,7 @@ export const MAP_PLAN = {
         "id": "bath_window",
         "kind": "window",
         "x": -1.25,
-        "z": -4.05,
+        "z": -7.425,
         "w": 0.9,
         "yaw": 0,
         "wall": "f2-front-bath"
@@ -516,7 +516,7 @@ export const MAP_PLAN = {
         "id": "spare_window",
         "kind": "window",
         "x": 0.51,
-        "z": -4.05,
+        "z": -7.425,
         "w": 2.34,
         "yaw": 0,
         "wall": "f2-front-spare"
@@ -525,7 +525,7 @@ export const MAP_PLAN = {
         "id": "bath_door",
         "kind": "door",
         "x": -1.99,
-        "z": -0.6,
+        "z": -3.975,
         "w": 0.76,
         "yaw": 0,
         "wall": "f2-bath-south"
@@ -534,7 +534,7 @@ export const MAP_PLAN = {
         "id": "spare_door",
         "kind": "door",
         "x": 1.19,
-        "z": -0.6,
+        "z": -3.975,
         "w": 0.76,
         "yaw": 0,
         "wall": "f2-spare-south"
@@ -543,7 +543,7 @@ export const MAP_PLAN = {
         "id": "bedroom_door",
         "kind": "door",
         "x": 1.19,
-        "z": 0.45,
+        "z": -2.925,
         "w": 0.76,
         "yaw": 0,
         "wall": "f2-bedroom-north"
@@ -572,19 +572,19 @@ export const MAP_PLAN = {
     "2": [
       {
         "x": 306.9,
-        "y": 555.5
+        "y": 346.3
       },
       {
         "x": 367,
-        "y": 555.5
+        "y": 346.3
       },
       {
         "x": 367,
-        "y": 703.7
+        "y": 494.4
       },
       {
         "x": 306.9,
-        "y": 703.7
+        "y": 494.4
       }
     ]
   },
@@ -624,16 +624,16 @@ export const MAP_PLAN = {
         "d": 1.06
       },
       {
-        "id": "living-bar",
-        "kind": "bar",
+        "id": "living-fireplace",
+        "kind": "fireplace",
         "x": -0.11,
         "z": -0.055,
         "w": 0.96,
         "d": 2.36
       },
       {
-        "id": "living-chimney",
-        "kind": "chimney",
+        "id": "living-pillar",
+        "kind": "pillar",
         "x": 3.47,
         "z": 0.775,
         "w": 0.24,
@@ -645,7 +645,7 @@ export const MAP_PLAN = {
         "id": "stairs",
         "kind": "stairs",
         "x": -3.165,
-        "z": 1.555,
+        "z": -1.82,
         "w": 0.97,
         "d": 2.39,
         "steps": 7
@@ -654,7 +654,7 @@ export const MAP_PLAN = {
         "id": "cozy-stairs",
         "kind": "stairs",
         "x": 2.7,
-        "z": 0.1,
+        "z": -3.275,
         "w": 1.9,
         "d": 0.7,
         "steps": 6
@@ -663,7 +663,7 @@ export const MAP_PLAN = {
         "id": "dressing-closet",
         "kind": "closet",
         "x": -1.075,
-        "z": 3.02,
+        "z": -0.355,
         "w": 0.73,
         "d": 1.94
       },
@@ -671,7 +671,7 @@ export const MAP_PLAN = {
         "id": "bedroom-wardrobe",
         "kind": "wardrobe",
         "x": -0.27,
-        "z": 2.25,
+        "z": -1.125,
         "w": 0.64,
         "d": 3.48
       },
@@ -679,7 +679,7 @@ export const MAP_PLAN = {
         "id": "attic-hatch",
         "kind": "hatch",
         "x": -3.01,
-        "z": -0.19,
+        "z": -3.565,
         "w": 1.16,
         "d": 0.7
       }
