@@ -115,13 +115,12 @@ afterAll(() => {
 });
 
 const EXPECTED_ROOMS = ([
-  ['kitchen', 'Kitchen', 1], ['living', 'Living Room', 1], ['dining', 'Dining Room', 1],
-  ['entry', 'Entry', 1], ['study', 'Study', 1], ['pantry', 'Pantry', 1],
-  ['guest-bath', 'Guest Bath', 1], ['porch', 'Front Porch', 1], ['garage', 'Garage', 1],
-  ['stairs1', 'Stairs', 1],
-  ['hallway', 'Upstairs Hall', 2], ['master', 'Primary Bedroom', 2], ['master-bath', 'Primary Bath', 2],
-  ['kids-1', 'Kids Room 1', 2], ['kids-2', 'Kids Room 2', 2], ['bath', 'Family Bath', 2],
-  ['laundry', 'Laundry', 2], ['playroom', 'Playroom', 2], ['stairs2', 'Stairs', 2],
+  // WarmNest: ground floor G1-G7, upstairs V1-V5
+  ['garage', 'Garage', 1], ['study', 'Extra Room', 1], ['entry', 'Entrance', 1],
+  ['kitchen', 'Kitchen', 1], ['living', 'Living Room', 1],
+  ['guest-bath', 'Toilet', 1], ['pantry', 'Side Kitchen', 1],
+  ['bath', 'Bathroom', 2], ['spare-bedroom', 'Spare Bedroom', 2], ['dressing', 'Dressing / Hall', 2],
+  ['hallway', 'Hall', 2], ['master', 'Bedroom', 2],
 ] as const).map(([id, label, floor]) => ({ id, label, floor,
   cx: MAP_PLAN.rooms[id].center.x / MAP_PLAN.canvas.width * 100,
   cy: MAP_PLAN.rooms[id].center.y / MAP_PLAN.canvas.height * 100 }));
@@ -377,10 +376,10 @@ describe("Marauder's Map registry contract", () => {
 
   });
 
-  test('the room constant preserves the 19 frozen ids', () => {
+  test('the room constant holds the 12 WarmNest rooms', () => {
     expect(ROOMS).toEqual(EXPECTED_ROOMS);
-    expect(ROOMS.filter((room) => room.floor === 1)).toHaveLength(10);
-    expect(ROOMS.filter((room) => room.floor === 2)).toHaveLength(9);
+    expect(ROOMS.filter((room) => room.floor === 1)).toHaveLength(7);
+    expect(ROOMS.filter((room) => room.floor === 2)).toHaveLength(5);
   });
 });
 

@@ -814,7 +814,7 @@ describe("Marauder's Map spells registry", () => {
     ]);
 
     const state = await (await mapRequest(app, alex, '/state')).json();
-    expect(state.spellZones).toHaveLength(22);
+    expect(state.spellZones).toHaveLength(15); // 3 areas + the 12 WarmNest rooms
     expect(state.spellZones[0]).toEqual(
       { id: 'downstairs', label: 'Downstairs', kind: 'area' },
     );
@@ -824,7 +824,7 @@ describe("Marauder's Map spells registry", () => {
     ).toEqual(['downstairs', 'upstairs', 'outside']);
     expect(
       state.spellZones.filter((zone: MapSpellZone) => zone.kind === 'room'),
-    ).toHaveLength(19);
+    ).toHaveLength(12);
     const panelState = await (await panelRequest(app, '/state')).json();
     expect(panelState.spellZones).toEqual(state.spellZones);
     const mapping = await (await mapRequest(app, alex, '/mapping')).json();

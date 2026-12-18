@@ -16,8 +16,8 @@
  * - "text" (ISC-11): every text size on the floor is at least WALL_MAP_MIN_TEXT_PX, no colour literal,
  *   nothing transitioned.
  *
- * The house is a frozen starter snapshot: the 33 sample rows for the 19-room 2-floor starter
- * plan in test/fixtures/wall-map-house-2026-11-23.json, with states from
+ * The house is a frozen starter snapshot: the 33 sample rows, re-homed onto the 12-room WarmNest
+ * plan, in test/fixtures/wall-map-house-2026-11-23.json, with states from
  * test/fixtures/wall-map-states-2026-11-23.json. No real house is reached.
  */
 import { describe, expect, test } from 'bun:test';
@@ -146,7 +146,7 @@ describe('devices (ISC-3): every shown light, switch, speaker and camera is one 
     const perRoom = new Map<string, number>();
     for (const b of candles) perRoom.set(String(b.props['data-wmf-room']), (perRoom.get(String(b.props['data-wmf-room'])) ?? 0) + 1);
     expect([...perRoom].map(([room, n]) => `${room}:${n}`).sort())
-      .toEqual(['guest-bath:4', 'kitchen:4', 'living:6', 'master-bath:1', 'master:4', 'pantry:1', 'study:2']);
+      .toEqual(['bath:1', 'guest-bath:4', 'kitchen:4', 'living:6', 'master:4', 'pantry:1', 'study:2']);
     expect(candles.map((b) => markIds(b)[0]).sort()).toEqual(pressable.filter((d) => d.kind === 'light').map((d) => d.entity_id).sort());
   });
 
@@ -354,18 +354,19 @@ describe('spacing (ISC-9): no two pressable marks under 64 px, nothing dropped',
     return out;
   };
 
-  test('ten porch switches on one spot at 583 x 820 (the review’s case) reach the renderer 64 px apart', () => {
-    expect([BOX_W, BOX_H]).toEqual([747, 820]);
+  test('ten switches on one spot in the narrow entrance (the review’s porch case, on the WarmNest house) reach the renderer 64 px apart', () => {
+    expect([BOX_W, BOX_H]).toEqual([410, 820]);
     const g = floorGeometry(BOX_W, BOX_H);
     const toPercent = (p: { x: number; y: number }) => ({ x: (p.x - g.ox) / g.s / 1067 * 100, y: (p.y - g.oy) / g.s / 1067 * 100 });
+    const porch = roomRect(g, 'entry')!;
+    const spot = { x: porch.x + porch.w / 2, y: porch.y + porch.h * .8 };
     const extra: MapDevice[] = Array.from({ length: 10 }, (_, i) => ({
-      entity_id: `switch.porch_${i}`, kind: 'switch' as const, room: 'porch', floor: 1 as const, ...toPercent({ x: 310, y: 790 }),
+      entity_id: `switch.porch_${i}`, kind: 'switch' as const, room: 'entry', floor: 1 as const, ...toPercent(spot),
       hero: 0 as const, room_x: null, room_y: null, display_name: `Porch switch ${i}`, state: 'off',
     }));
     // the spacing pass alone, on the review's points
-    const porch = roomRect(g, 'porch')!;
     const room = { x: porch.x + 32, y: porch.y + 32, w: Math.max(0, porch.w - 64), h: Math.max(0, porch.h - 64) };
-    const at = spaceMarks(extra.map(() => ({ x: 310, y: 790, room })), WALL_MAP_MIN_MARK_GAP, { x: 32, y: 32, w: BOX_W - 64, h: BOX_H - 64 });
+    const at = spaceMarks(extra.map(() => ({ ...spot, room })), WALL_MAP_MIN_MARK_GAP, { x: 32, y: 32, w: BOX_W - 64, h: BOX_H - 64 });
     expect(strictPairs(at.map((p, i) => ({ key: String(i), ...p })))).toEqual([]);
     // and the whole floor with the house's own marks around them
     const state = house({ extra });
@@ -555,7 +556,7 @@ describe('ISC-16 candles: every lamp its own candle at its own spot, pressing it
   test('candles: the dogs and their word ribbon lie clear of every candle, with someone about too', () => {
     // The rig's own state on 2026-11-23: the dogs resting in the kitchen, someone in the kitchen
     // and the master bath. Four kitchen candles now stand where one candelabra stood.
-    const s = house({ someone: ['kitchen', 'master-bath'] });
+    const s = house({ someone: ['kitchen', 'bath'] });
     const layout = layoutFloor(s, 1, BOX_W, BOX_H);
     const dogs = layout.dogs!;
     expect(dogs.room).toBe('kitchen');
@@ -586,7 +587,7 @@ describe('ISC-16 candles: every lamp its own candle at its own spot, pressing it
 
   test('candles: they keep clear of the room names where they can', () => {
     const bath = roomRect(g, 'guest-bath')!;
-    expect(Math.round(bath.w)).toBe(147);
+    expect(Math.round(bath.w)).toBe(73); // the toilet: 1.35 m wide
     expect(bath.w).toBeLessThan(3 * WALL_MAP_MIN_MARK_GAP);
     expect(bath.h).toBeLessThan(3 * WALL_MAP_MIN_MARK_GAP);
     for (const floor of [1, 2] as const) {
@@ -608,9 +609,9 @@ describe('footprints (ISC-7): only where someone is, never a name', () => {
   const prints = (state: MapPanelBlock, floor: 1 | 2) => all(tree(props(state, floor)), (el) => cls(el).startsWith('wmf-prints'));
 
   test('prints in exactly the rooms marked someone, four to a trail', () => {
-    const state = house({ someone: ['kitchen', 'study', 'master-bath'] });
+    const state = house({ someone: ['kitchen', 'study', 'bath'] });
     expect(prints(state, 1).map((el) => el.props['data-wmf-room']).sort()).toEqual(['kitchen', 'study']);
-    expect(prints(state, 2).map((el) => el.props['data-wmf-room'])).toEqual(['master-bath']);
+    expect(prints(state, 2).map((el) => el.props['data-wmf-room'])).toEqual(['bath']);
     for (const trail of [...prints(state, 1), ...prints(state, 2)]) expect(all(trail, (el) => cls(el) === 'wmf-print').length).toBe(4);
     expect(prints(house(), 1)).toEqual([]);
     expect(prints(house(), 2)).toEqual([]);
@@ -620,7 +621,7 @@ describe('footprints (ISC-7): only where someone is, never a name', () => {
   });
 
   test('a trail carries no words, no label and no person: the markup only gains the prints', () => {
-    const state = house({ someone: ['kitchen'] });
+    const state = house({ someone: ['living'] });
     for (const trail of prints(state, 1)) {
       expect(renderToStaticMarkup(trail).replace(/<[^>]*>/g, '')).toBe('');
       expect(trail.props['aria-label']).toBeUndefined();
@@ -651,8 +652,8 @@ describe('footprints (ISC-7): only where someone is, never a name', () => {
     const markup = renderToStaticMarkup(WallMapFloor(props(house(), 1)));
     // the name on its ribbon (ISC-15), the degrees straight after the ribbon's right end, whether
     // that end is a tail or cut square (a tail is never drawn over a mark or another room's name)
-    expect(markup).toMatch(/(PANTRY|Pantry)<\/span><\/b>(?:<svg class="wmf-scroll-end is-right"[^>]*>(?:(?!<\/svg>)[\s\S])*<\/svg>)?<\/span><em>65°/);
-    expect(markup).toMatch(/G(?:UEST|uest)[\s\S]*?65°/);
+    expect(markup).toMatch(/(SIDE KITCHEN|Side Kitchen)<\/span><\/b>(?:<svg class="wmf-scroll-end is-right"[^>]*>(?:(?!<\/svg>)[\s\S])*<\/svg>)?<\/span><em>65°/);
+    expect(markup).toMatch(/T(?:OILET|oilet)[\s\S]*?65°/);
     expect(renderToStaticMarkup(WallMapFloor(props(house(), 2)))).toContain('72°');
   });
 });
@@ -684,7 +685,7 @@ describe('ink (ISC-2, the strokes): drawn in on "in", wiped on "out", inside the
   test('the checked-in strokes still match the plan SVGs, shape for shape', () => {
     for (const floor of [1, 2] as const) {
       const want = svgShapes(floor);
-      expect(want.length).toBeGreaterThan(100);
+      expect(want.length).toBeGreaterThan(40); // WarmNest: walls, openings and the built-in fixtures, no loose furniture
       expect(PLAN_INK[floor].map((s): { tag: string; d?: string } => ({ tag: s.tag, ...(s.d ? { d: s.d } : {}) }))).toEqual(want);
       expect(PLAN_INK[floor].filter((s) => s.tag === 'path').length).toBe(want.filter((s) => s.tag === 'path').length);
     }
@@ -711,7 +712,11 @@ describe('ink (ISC-2, the strokes): drawn in on "in", wiped on "out", inside the
       const ms = (v: unknown) => Number(String(v).replace('ms', ''));
       const drawEnds = strokes('in', floor).map((s) => ms(s.props.style['--d']) + ms(s.props.style['--dur']));
       expect(Math.max(...drawEnds)).toBeLessThanOrEqual(WALL_MAP_DRAW_MS);
-      expect(Math.max(...drawEnds)).toBeGreaterThan(WALL_MAP_DRAW_MS * .8); // it takes the time it is given
+      // it takes the time it is given: the lowest wall lands when the schedule says the bottom of the
+      // drawing lands (each floor is centred on its canvas, so the shorter upstairs ends higher up)
+      const lowest = Math.max(...PLAN_INK[floor].filter((sh) => sh.tone === 'wall').map((sh) => sh.at)) / 1067;
+      expect(Math.max(...drawEnds)).toBeGreaterThanOrEqual(Math.floor(WALL_MAP_DRAW_MS * (1250 + 650 * lowest) / 2400));
+      expect(lowest).toBeGreaterThan(.7);
       const wipeEnds = strokes('out', floor).map((s) => ms(s.props.style['--dx']) + ms(s.props.style['--dur']));
       expect(Math.max(...wipeEnds)).toBeLessThanOrEqual(WALL_MAP_WIPE_MS);
     }
@@ -850,8 +855,8 @@ describe('ISC-15 look: a flat, hand-inked map on parchment, room names on ink ri
     for (const floor of [1, 2] as const) {
       const walls = width(floor, 'wall');
       const furniture = PLAN_INK[floor].filter((sh) => sh.tone === 'furniture').map(stillWidth);
-      expect(walls.length).toBeGreaterThan(20);
-      expect(furniture.length).toBeGreaterThan(20);
+      expect(walls.length).toBeGreaterThan(10);
+      expect(furniture.length).toBeGreaterThan(15);
       expect(Math.min(...walls)).toBeGreaterThan(2.5 * Math.max(...furniture));
     }
     // at rest the ink stands at full strength: nothing painted beneath it any more
@@ -862,7 +867,7 @@ describe('ISC-15 look: a flat, hand-inked map on parchment, room names on ink ri
     for (const floor of [1, 2] as const) {
       const root = tree(props(house(), floor));
       const rooms = ROOMS.filter((r) => r.floor === floor).map((r) => r.id).sort();
-      expect(rooms.length).toBeGreaterThan(5);
+      expect(rooms.length).toBeGreaterThanOrEqual(5);
       const labels = all(root, (el) => /(^| )wmf-label( |$)/.test(cls(el)));
       expect(labels.map((l) => l.props['data-wmf-room']).sort()).toEqual(rooms);
       const layout = layoutFloor(house(), floor, BOX_W, BOX_H);
@@ -905,7 +910,8 @@ describe('ISC-15 look: a flat, hand-inked map on parchment, room names on ink ri
     expect(Number(rule('.wmf-scroll-end').match(/width:\s*(\d+)px/)![1])).toBeLessThanOrEqual(RIBBON_REACH_X);
   });
 
-  test('a room too small for its candles and its name has its name just outside its own walls, every candle where the spacing put it', () => {
+  test('a room too narrow for its candles and its name keeps every candle where the spacing put it, its name by or in its own walls', () => {
+    // WarmNest's toilet (1.35 x 3.3 m) holds four candles; its name turns to fit, or stands just outside
     const state = house();
     const layout = layoutFloor(state, 1, BOX_W, BOX_H);
     const spaced = floorMarks(state, 1, layout.geometry).marks;
@@ -918,22 +924,22 @@ describe('ISC-15 look: a flat, hand-inked map on parchment, room names on ink ri
       const before = spaced.find((m) => m.key === c.key)!;
       expect([c.x, c.y], c.key).toEqual([before.x, before.y]);
     }
-    // the name stands outside the room, its box no more than 12 px from the room's walls
+    // the name stands in the room or just outside it, its box no more than 15 px from the room's walls
     const box = { x0: name.x - name.w / 2, y0: name.y - name.h / 2, x1: name.x + name.w / 2, y1: name.y + name.h / 2 };
-    const inside = name.x > room.x && name.x < room.x + room.w && name.y > room.y && name.y < room.y + room.h;
-    expect(inside, 'the guest bath name inside the room').toBe(false);
     const apart = Math.hypot(Math.max(room.x - box.x1, 0, box.x0 - room.x - room.w), Math.max(room.y - box.y1, 0, box.y0 - room.y - room.h));
     expect(apart).toBeLessThanOrEqual(15);
-    // with both tails, clear of every mark and of every other name and its tails
+    // its ribbon and whichever tails are drawn (a tail is drawn only where it is free) clear of every
+    // mark and of every other name and its tails
     const tails = ribbonTails(name, layout.labels, layout.marks);
-    expect(tails).toEqual({ left: true, right: true });
-    const ink = (l: typeof name) => {
+    const ink = (l: typeof name, drawn = { left: true, right: true }) => {
       const t = ribbonTailBoxes(l);
-      return { x0: Math.min(l.x - l.w / 2, t.left.x0, t.right.x0), y0: Math.min(l.y - l.h / 2, t.left.y0, t.right.y0), x1: Math.max(l.x + l.w / 2, t.left.x1, t.right.x1), y1: Math.max(l.y + l.h / 2, t.left.y1, t.right.y1) };
+      const parts = [{ x0: l.x - l.w / 2, y0: l.y - l.h / 2, x1: l.x + l.w / 2, y1: l.y + l.h / 2 }, ...(drawn.left ? [t.left] : []), ...(drawn.right ? [t.right] : [])];
+      return { x0: Math.min(...parts.map((b) => b.x0)), y0: Math.min(...parts.map((b) => b.y0)), x1: Math.max(...parts.map((b) => b.x1)), y1: Math.max(...parts.map((b) => b.y1)) };
     };
     const meets = (a: ReturnType<typeof ink>, b: ReturnType<typeof ink>) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
-    for (const other of layout.labels) if (other !== name) expect(meets(ink(name), ink(other)), `over ${other.room}`).toBe(false);
-    for (const m of layout.marks) expect(meets(ink(name), { x0: m.x - 23, y0: m.y - 28, x1: m.x + 23, y1: m.y + 28 }), m.key).toBe(false);
+    for (const other of layout.labels) if (other !== name) expect(meets(ink(name, tails), ink(other)), `over ${other.room}`).toBe(false);
+    // (a candle of its own may touch it, as 'candles: they keep clear of the room names where they can' allows)
+    for (const m of layout.marks) if (m.room !== 'guest-bath') expect(meets(ink(name, tails), { x0: m.x - 23, y0: m.y - 28, x1: m.x + 23, y1: m.y + 28 }), m.key).toBe(false);
   });
 
   test('labels are hand-lettered in P052 and never under 15 px (ISC-11 as amended 2026-11-23)', () => {
@@ -1064,7 +1070,7 @@ describe('ISC-17 detail: the traced ink drawing reads first, the marks sit light
       expect(width(floor, 'wall')).toEqual(walls.map((s) => Math.round(s.w * 1.2 * 1000) / 1000));
       // the furniture is in the still picture (ISC-22): its own widths and its own opacity there
       const furniture = PLAN_INK[floor].filter((s) => s.tone === 'furniture');
-      expect(furniture.length).toBeGreaterThan(20);
+      expect(furniture.length).toBeGreaterThan(15);
       const svg = source(`client/public/map/plan-still-f${floor}.svg`);
       const drawn = [...svg.matchAll(/<\w+ stroke="#[0-9a-f]{6}" stroke-opacity="\.4" fill="none" stroke-width="([\d.]+)"/g)].map((m) => Number(m[1]));
       expect(drawn.length).toBe(furniture.length);
@@ -1133,8 +1139,8 @@ describe('ISC-17 detail: the traced ink drawing reads first, the marks sit light
     expect(px(print, 'width')).toBe(BEFORE.print.w / 2);
     expect(px(print, 'height')).toBe(BEFORE.print.h / 2);
     expect(print).toMatch(new RegExp(`margin:\\s*-${BEFORE.print.h / 4}px 0 0 -${BEFORE.print.w / 4}px`));
-    const layout = layoutFloor(house({ someone: ['kitchen'] }), 1, BOX_W, BOX_H);
-    const trail = layout.prints.find((t) => t.room === 'kitchen')!;
+    const layout = layoutFloor(house({ someone: ['living'] }), 1, BOX_W, BOX_H);
+    const trail = layout.prints.find((t) => t.room === 'living')!;
     expect(trail.prints.length).toBe(4);
     // the steps close up with the prints: the trail is a short walk, not four scattered dots
     const step = Math.hypot(trail.prints[1]!.x - trail.prints[0]!.x, trail.prints[1]!.y - trail.prints[0]!.y);
@@ -1233,7 +1239,7 @@ describe('review fixes: a Keeper placement holds unless a neighbour forces it, a
 
   test('dogs: placed after the last mark and name, in every room they can be, drawn on no candle and no name', () => {
     // The rooms the house can say they are in (server DOG_SENSOR_ROOMS) and the living-room den.
-    const rooms = ['dining', 'entry', 'stairs1', 'hallway', 'kids-1', 'kitchen', 'study', 'living'];
+    const rooms = ['living', 'entry', 'kitchen', 'hallway', 'spare-bedroom', 'dressing', 'study'];
     // each glyph as the floor's CSS draws it: a candle's and a switch's .wmf-gl, the eye, the gramophone's ring
     const css = source('client/src/wall/map/wall-map-floor.css');
     const size = (selector: string, w = 'width', h = 'height') => {
@@ -1244,7 +1250,7 @@ describe('review fixes: a Keeper placement holds unless a neighbour forces it, a
     expect(GLYPH.lamp.w).toBeGreaterThan(0);
     const failures: string[] = [];
     let seen = 0;
-    for (const room of rooms) for (const mode of ['resting', 'awake'] as const) for (const someone of [[], [room, 'kitchen', 'master-bath']]) {
+    for (const room of rooms) for (const mode of ['resting', 'awake'] as const) for (const someone of [[], [room, 'kitchen', 'bath']]) {
       const floor = ROOMS.find((r) => r.id === room)!.floor as 1 | 2;
       const layout = layoutFloor(house({ dogs: { room, at: null, mode } as MapPanelBlock['dogs'], someone }), floor, BOX_W, BOX_H);
       const d = layout.dogs!;
@@ -1271,7 +1277,7 @@ describe('review fixes: a Keeper placement holds unless a neighbour forces it, a
         if (drawn.some((b) => p.x > b.x0 && p.x < b.x1 && p.y > b.y0 && p.y < b.y1)) failures.push(`${tag}: a footprint on the dogs`);
       }
     }
-    expect(seen).toBe(32);
+    expect(seen).toBe(rooms.length * 4);
     expect(failures).toEqual([]);
     // the dogs' ribbon as drawn sits inside that 104 x 30 box
     const ribbon = css.match(/\.wmf-ribbon\s*\{([^}]*)\}/)![1]!;
@@ -1309,8 +1315,10 @@ describe('ISC-19 sideways: one floor turned a quarter turn, its marks and words 
   };
 
   test('the box: the folded sheet gives the floor more than the upright 922 px and fills its box on the side that binds', () => {
-    expect(BOX.bound).toBe('height');
-    expect(BOX.height).toBeGreaterThan(922);
+    // WarmNest's house is long and narrow (7.3 x 14.85 m): turned, it binds on the sheet's width,
+    // and its long side gets far more than the upright 922 px
+    expect(BOX.bound).toBe('width');
+    expect(BOX.width).toBeGreaterThan(922);
     expect(BOX.width).toBeGreaterThan(BOX.height); // the house's long side runs across
     const g = floorGeometry(BOX.width, BOX.height, 'sideways');
     const upright = floorGeometry(BOX_W, BOX_H);
@@ -1318,11 +1326,11 @@ describe('ISC-19 sideways: one floor turned a quarter turn, its marks and words 
     // the turned house box: its corners land inside the box and it touches both edges of the side that binds
     const corners = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([fx, fy]) => canvasToFloor(g, { x: MAP_HOUSE_BOX.x + MAP_HOUSE_BOX.w * fx!, y: MAP_HOUSE_BOX.y + MAP_HOUSE_BOX.h * fy! }));
     const xs = corners.map((p) => p.x); const ys = corners.map((p) => p.y);
-    expect(Math.min(...xs)).toBeGreaterThanOrEqual(-0.01);
-    expect(Math.max(...xs)).toBeLessThanOrEqual(BOX.width + 0.01);
+    expect(Math.min(...ys)).toBeGreaterThanOrEqual(-0.01);
+    expect(Math.max(...ys)).toBeLessThanOrEqual(BOX.height + 0.01);
     // the box is whole pixels, so the bound side is filled to within the half pixel its rounding leaves
-    expect(Math.abs(Math.min(...ys))).toBeLessThanOrEqual(.5);
-    expect(Math.abs(Math.max(...ys) - BOX.height)).toBeLessThanOrEqual(.5);
+    expect(Math.abs(Math.min(...xs))).toBeLessThanOrEqual(.5);
+    expect(Math.abs(Math.max(...xs) - BOX.width)).toBeLessThanOrEqual(.5);
     // a quarter turn clockwise: the plan's x runs down the screen, its y runs right to left
     const o = canvasToFloor(g, { x: 500, y: 500 });
     const dx = canvasToFloor(g, { x: 501, y: 500 }); const dy = canvasToFloor(g, { x: 500, y: 501 });
@@ -1454,11 +1462,10 @@ describe('ISC-19 sideways: one floor turned a quarter turn, its marks and words 
 describe('ISC-20 walkable: a footprint falls only on open floor inside its own walls', () => {
   // Alex, 2026-11-23: "there are footsteps on the master bathroom counter. Footsteps should only be
   // occurring on walkable paths". Checked against sources the layout does not read: the plan SVGs'
-  // own furniture footprint boxes (each <g data-furniture>'s data-footprint rect, the king's
-  // data-headboard, and for the two L-shaped pieces, the kitchen counter and the pantry shelves, their
-  // data-counter-outline / data-shelf-outline in place of the L's bounding box), and
-  // the room polygons of server/modules/map/plan.ts. Stairs and the landing are walked on, so a
-  // print may fall there; nothing else the plan draws may carry one.
+  // own furniture footprint boxes (each <g data-furniture>'s data-footprint rect, and for a shaped
+  // piece, WarmNest's curved living-room bar, its data-counter-outline in place of its bounding
+  // box), and the room polygons of server/modules/map/plan.ts. Stairs (and the floor under the
+  // attic hatch) are walked on, so a print may fall there; nothing else the plan draws may carry one.
   type P = { x: number; y: number };
   const css = source('client/src/wall/map/wall-map-floor.css').replace(/\/\*[\s\S]*?\*\//g, '');
   const ruleOf = (selector: string) => {
@@ -1474,7 +1481,7 @@ describe('ISC-20 walkable: a footprint falls only on open floor inside its own w
     camera: { w: pxOf(ruleOf('.wmf-eye'), 'width'), h: pxOf(ruleOf('.wmf-eye'), 'height') },
     media: { w: 40, h: 40 },
   };
-  const WALKED = new Set(['stairs', 'landing']);
+  const WALKED = new Set(['stairs', 'landing', 'hatch']); // the attic hatch is in the ceiling
   type Furniture = { id: string; kind: string; floor: 1 | 2; shape: P[] };
   /** Every furniture outline the plan SVGs draw, in plan-canvas pixels. */
   const FURNITURE: Furniture[] = ([1, 2] as const).flatMap((floor) => {
@@ -1507,21 +1514,8 @@ describe('ISC-20 walkable: a footprint falls only on open floor inside its own w
     });
   });
   const ROOM_POLYGONS = MAP_PLAN.rooms as unknown as Record<string, { floor: number; polygon: P[] }>;
-  /**
-   * Furniture the painting draws where the plan has none (or has it elsewhere), each box read off
-   * the floors drawn over a plan-canvas grid on the rig, 2026-11-23 (plan-canvas pixels): what
-   * Alex sees and the plan cannot tell the layout.
-   */
-  const PAINTED: { id: string; floor: 1 | 2; box: Box }[] = [
-    { id: 'the study desk as painted', floor: 2, box: { x0: 342, y0: 925, x1: 414, y1: 955 } },
-    { id: 'the study chair as painted', floor: 2, box: { x0: 363, y0: 895, x1: 393, y1: 925 } },
-    { id: 'the study armchair as painted', floor: 2, box: { x0: 252, y0: 894, x1: 308, y1: 951 } },
-    { id: 'the study archive as painted', floor: 2, box: { x0: 260, y0: 786, x1: 374, y1: 834 } },
-    { id: 'the guest toilet as painted', floor: 1, box: { x0: 481, y0: 496, x1: 511, y1: 547 } },
-    { id: 'the guest sink as painted', floor: 1, box: { x0: 519, y0: 533, x1: 538, y1: 568 } },
-    { id: 'the pantry goods as painted', floor: 1, box: { x0: 251, y0: 576, x1: 366, y1: 642 } },
-    { id: 'the dining table and chairs as painted', floor: 1, box: { x0: 372, y0: 112, x1: 458, y1: 202 } },
-  ];
+  // WarmNest: the floor's drawing is generated from the same plan as the SVGs, so the painting
+  // draws no furniture the plan does not (the upstream house kept a PAINTED list here).
 
   const inside = (p: P, poly: readonly P[]) => {
     let hit = false;
@@ -1586,17 +1580,19 @@ describe('ISC-20 walkable: a footprint falls only on open floor inside its own w
     return { layout, failures };
   }
 
-  test('the corpus is real: furniture on both floors, the master bath counter among it, polygons for every room', () => {
-    expect(FURNITURE.filter((f) => f.floor === 1).length).toBeGreaterThan(15);
-    expect(FURNITURE.filter((f) => f.floor === 2).length).toBeGreaterThan(30);
-    expect(FURNITURE.map((f) => f.id)).toContain('main-bath-vanity');
-    expect(FURNITURE.find((f) => f.id === 'kitchen-l-counter')!.shape.length).toBe(6);
-    expect(FURNITURE.find((f) => f.id === 'main-bed' && f.shape[0]!.x < 250)).toBeTruthy(); // the headboard
+  test('the corpus is real: fixtures on both floors, the kitchen counter and the bedroom wardrobe among them, polygons for every room', () => {
+    expect(FURNITURE.filter((f) => f.floor === 1).length).toBeGreaterThanOrEqual(10);
+    expect(FURNITURE.filter((f) => f.floor === 2).length).toBeGreaterThanOrEqual(10);
+    expect(FURNITURE.map((f) => f.id)).toContain('kitchen-counter');
+    expect(FURNITURE.map((f) => f.id)).toContain('bedroom-wardrobe');
+    expect(FURNITURE.map((f) => f.id)).toContain('dressing-closet');
+    // the living room's curved bar is read by its outline, not its bounding box
+    expect(FURNITURE.find((f) => f.id === 'living-bar')!.shape.length).toBeGreaterThan(6);
     for (const room of ROOMS) expect(ROOM_POLYGONS[room.id]?.polygon.length ?? 0, room.id).toBeGreaterThanOrEqual(4);
   });
 
-  test('master bath, kitchen, kids-1 and study: four prints each, every one on open floor', () => {
-    const rooms = ['master-bath', 'kitchen', 'kids-1', 'study'];
+  test('bathroom, kitchen, spare bedroom and extra room: four prints each, every one on open floor', () => {
+    const rooms = ['bath', 'kitchen', 'spare-bedroom', 'study'];
     const state = house({ someone: rooms });
     for (const [width, height] of [[BOX_W, BOX_H], [656, 922]] as const) {
       const failures: string[] = [];
@@ -1606,7 +1602,7 @@ describe('ISC-20 walkable: a footprint falls only on open floor inside its own w
         failures.push(...f.map((x) => `${width}x${height} ${x}`));
         for (const t of layout.prints) seen[t.room] = t.prints.length;
       }
-      expect(seen, `${width}x${height}`).toEqual({ kitchen: 4, 'master-bath': 4, 'kids-1': 4, study: 4 });
+      expect(seen, `${width}x${height}`).toEqual({ kitchen: 4, bath: 4, 'spare-bedroom': 4, study: 4 });
       expect(failures).toEqual([]);
     }
   });
@@ -1616,7 +1612,7 @@ describe('ISC-20 walkable: a footprint falls only on open floor inside its own w
     // fixtures hang off a room's north walls wider than the plan's boxes: the master bath's counter
     // fills its whole north wall, about 1 m deep with its shading (ink-f2.webp), where the plan boxes
     // only the sinks. The prints Alex saw stood on that counter.
-    const state = house({ someone: ['master-bath', 'kitchen', 'kids-1', 'study'] });
+    const state = house({ someone: ['bath', 'kitchen', 'spare-bedroom', 'study'] });
     const failures: string[] = [];
     let seen = 0;
     for (const [width, height] of [[BOX_W, BOX_H], [656, 922]] as const) {
@@ -1662,7 +1658,8 @@ describe('ISC-20 walkable: a footprint falls only on open floor inside its own w
       }
     }
     expect(trails).toBeGreaterThan(ROOMS.length);
-    expect(short).toEqual([]);
+    // WarmNest's toilet is 1.35 m wide: with the dogs lying in it only a shorter trail fits beside them
+    expect(short.filter((x) => !/^guest-bath with the dogs: [23]$/.test(x))).toEqual([]);
   });
 });
 
@@ -1799,7 +1796,7 @@ describe('smooth (ISC-22; Alex, 2026-11-23: "it is slow to open and it\'s not sm
       const file = source(`client/public/map/plan-still-f${floor}.svg`);
       expect(file, 'run: bun tools/map/plan-still.ts').toBe(planStillSvg(floor, ink));
       const still = PLAN_INK[floor].filter((sh) => STILL_TONES.has(sh.tone));
-      expect(still.length).toBeGreaterThan(100);
+      expect(still.length).toBeGreaterThan(20);
       expect((file.match(/<(path|rect|circle|ellipse) /g) ?? []).length).toBe(still.length);
       expect(file).toContain('feDisplacementMap');
       for (const hex of file.match(/#[0-9a-fA-F]{6}/g) ?? []) expect([ink.ink, ink.fine]).toContain(hex);
@@ -1940,12 +1937,12 @@ describe('polish map bugs (#162): offline speakers, lone candles, and cross-floo
   });
 
   test('dogs target: layoutFloor preserves the cross-floor dogs target even when dogs are on the other floor', () => {
-    const dogsUpstairs = house({ dogs: { room: 'playroom', at: null, mode: 'awake' } });
+    const dogsUpstairs = house({ dogs: { room: 'spare-bedroom', at: null, mode: 'awake' } });
     const f1 = layoutFloor(dogsUpstairs, 1, BOX_W, BOX_H);
     expect(f1.dogs).toBeNull();
-    expect(f1.dogsTarget).toMatchObject({ floor: 2, room: 'playroom', awake: true });
+    expect(f1.dogsTarget).toMatchObject({ floor: 2, room: 'spare-bedroom', awake: true });
     const f2 = layoutFloor(dogsUpstairs, 2, BOX_W, BOX_H);
-    expect(f2.dogs).toMatchObject({ floor: 2, room: 'playroom', awake: true });
+    expect(f2.dogs).toMatchObject({ floor: 2, room: 'spare-bedroom', awake: true });
     expect(f2.dogsTarget).toEqual(f2.dogs);
   });
 });
