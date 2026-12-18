@@ -8,14 +8,15 @@ export type MapRoom = {
   cy: number;
 };
 
+// WarmNest (front of the house at the top of each floor). Ground floor ('Gelijkvloers'):
+// G1 garage .. G7 side kitchen; upstairs ('Verdieping'): V1 bathroom .. V5 bedroom.
+// The attic and the Cozy room are not a floor: only the hatch and the stair to them are drawn.
 const ROOM_LABELS = [
-  ['kitchen', 'Kitchen'], ['living', 'Living Room'], ['dining', 'Dining Room'],
-  ['entry', 'Entry'], ['study', 'Study'], ['pantry', 'Pantry'],
-  ['guest-bath', 'Guest Bath'], ['porch', 'Front Porch'], ['garage', 'Garage'],
-  ['stairs1', 'Stairs'],
-  ['hallway', 'Upstairs Hall'], ['master', 'Primary Bedroom'], ['master-bath', 'Primary Bath'],
-  ['kids-1', 'Kids Room 1'], ['kids-2', 'Kids Room 2'], ['bath', 'Family Bath'],
-  ['laundry', 'Laundry'], ['playroom', 'Playroom'], ['stairs2', 'Stairs'],
+  ['garage', 'Garage'], ['study', 'Extra Room'], ['entry', 'Entrance'],
+  ['kitchen', 'Kitchen'], ['living', 'Living Room'],
+  ['guest-bath', 'Toilet'], ['pantry', 'Side Kitchen'],
+  ['bath', 'Bathroom'], ['spare-bedroom', 'Spare Bedroom'], ['dressing', 'Dressing / Hall'],
+  ['hallway', 'Hall'], ['master', 'Bedroom'],
 ] as const;
 
 export const ROOMS: readonly MapRoom[] = ROOM_LABELS.map(([id, label]) => {
