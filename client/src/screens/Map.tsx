@@ -588,42 +588,37 @@ const scribbleRoom = (id: keyof typeof MAP_PLAN.rooms, dx = 0, dz = 0) => ({
   x: MAP_PLAN.rooms[id].center.x + dx * canvas.scale,
   y: MAP_PLAN.rooms[id].center.y + dz * canvas.scale,
 });
-const tvBookcase = scribbleFurniture(1, 'bookcase');
-const coffeeRun = scribbleFurniture(1, 'kitchen-l-counter');
-const diningTable = scribbleFurniture(1, 'dining');
+const atticHatch = scribbleFurniture(2, 'attic-hatch');
+const cozyStairs = scribbleFurniture(2, 'cozy-stairs');
 
+// WarmNest: the front of the house (the street) is at the top of both floors.
 export const MAP_SCRIBBLES: Record<1 | 2, readonly MapScribble[]> = {
   1: [
-    { text: 'Sony TV', ...scribbleAt(tvBookcase.x, tvBookcase.z), rotate: -90 },
-    { text: 'coffee', ...scribbleAt(coffeeRun.x + coffeeRun.w / 2 - .225,
-      coffeeRun.z + coffeeRun.d / 2 - .4) },
-    { text: 'front door', ...scribbleOpening(1, 'front_door', 0, -.45) },
-    { text: 'back door', ...scribbleOpening(1, 'bay_door', 0, .45) },
-    { text: 'garage door', ...scribbleOpening(1, 'garage_doorway', -.45, .4), onParch: true },
-    { text: 'entry', ...scribbleRoom('entry', -.55, -.15), rotate: -3 },
+    { text: 'front door', ...scribbleOpening(1, 'front_door', 0, .9), rotate: 90 },
+    { text: 'garage door', ...scribbleOpening(1, 'garage_overhead', -.85, .55) },
   ],
-  2: [{ text: 'hallway', ...scribbleRoom('hallway', -.6, -.15), rotate: -2 }],
+  2: [
+    { text: 'to attic', ...scribbleAt(atticHatch.x + atticHatch.w / 2 + .5, atticHatch.z) },
+    { text: 'to Cozy', ...scribbleAt(cozyStairs.x - cozyStairs.w / 2 - 1, cozyStairs.z) },
+  ],
 };
 
 // Painted-floor label positions. These move only the printed names; room
 // polygons, device coordinates, crops, and touch regions stay on the plan.
-const labelAt = scribbleAt;
+// dx/dz are metres from the room's center (its label spot in plan.py).
 export const MAP_ROOM_LABEL_OVERRIDES: Record<string, { x: number; y: number; rotate?: number; size?: 'tight' | 'tiny'; lines?: readonly string[] }> = {
-  dining: { ...labelAt(diningTable.x, diningTable.z), size: 'tight' },
-  kitchen: { ...MAP_PLAN.rooms.kitchen.center },
-  living: { ...MAP_PLAN.rooms.living.center },
-  study: { ...MAP_PLAN.rooms.study.center },
-  pantry: { ...MAP_PLAN.rooms.pantry.center, size: 'tight' },
-  'guest-bath': { ...MAP_PLAN.rooms['guest-bath'].center, size: 'tiny' },
-  stairs1: { ...MAP_PLAN.rooms.stairs1.center, size: 'tight' },
-  master: { ...MAP_PLAN.rooms.master.center },
-  'master-bath': { ...MAP_PLAN.rooms['master-bath'].center },
-  'kids-1': { ...MAP_PLAN.rooms['kids-1'].center, size: 'tight' },
-  laundry: { ...MAP_PLAN.rooms.laundry.center, size: 'tiny' },
-  bath: { ...MAP_PLAN.rooms.bath.center, size: 'tiny', lines: ['Family', 'Bath'] },
-  playroom: { ...MAP_PLAN.rooms.playroom.center, size: 'tight' },
-  'kids-2': { ...MAP_PLAN.rooms['kids-2'].center },
-  stairs2: { ...MAP_PLAN.rooms.stairs2.center, size: 'tight' },
+  garage: { ...scribbleRoom('garage') },
+  study: { ...scribbleRoom('study') },
+  entry: { ...scribbleRoom('entry', 0, .5), rotate: -90, size: 'tight' },
+  kitchen: { ...scribbleRoom('kitchen', -.4, .1), size: 'tight' },
+  living: { ...scribbleRoom('living') },
+  'guest-bath': { ...scribbleRoom('guest-bath'), size: 'tight' },
+  pantry: { ...scribbleRoom('pantry'), size: 'tight', lines: ['Side', 'Kitchen'] },
+  bath: { ...scribbleRoom('bath') },
+  'spare-bedroom': { ...scribbleRoom('spare-bedroom') },
+  dressing: { ...scribbleRoom('dressing', .35), size: 'tight', lines: ['Dressing /', 'Hall'] },
+  hallway: { ...scribbleRoom('hallway', -.45), size: 'tight' },
+  master: { ...scribbleRoom('master') },
 };
 
 const position = (x: number, y: number): MapPosition => ({
@@ -1003,9 +998,7 @@ export function FloorPlan({
     };
   });
   const fans = (pinBounds ? fitMapPins(pins, pinBounds) : null) ?? fanMapPins(pins, MAP_FLOOR_PIN_GAP);
-  const roomLabels = floor.rooms.filter(
-    (room) => room.id !== 'entry' && room.id !== 'hallway',
-  );
+  const roomLabels = floor.rooms;
 
   return (
     <section className="map-floor">
@@ -1055,7 +1048,6 @@ export function FloorPlan({
                     'map-room-label',
                     room.label.length > 9 ? 'map-room-label-small' : '',
                     label?.size ? `map-room-label-${label.size}` : '',
-                    room.id === 'porch' ? 'map-on-parch' : '',
                   ].filter(Boolean).join(' ')}
                   style={{
                     ...position(label ? mapPercentX(label.x) : room.cx, label ? mapPercentY(label.y) : room.cy),
@@ -1099,7 +1091,6 @@ export function FloorPlan({
                     'map-room-label',
                     room.label.length > 9 ? 'map-room-label-small' : '',
                     label?.size ? `map-room-label-${label.size}` : '',
-                    room.id === 'porch' ? 'map-on-parch' : '',
                   ].filter(Boolean).join(' ')}
                   x={x}
                   y={y}

@@ -679,7 +679,8 @@ function planObstacles(g: FloorGeometry, floor: 1 | 2): PlanObstacle[] {
     return closed ? { box, outline: pts } : { box };
   });
 }
-const WALKED_KINDS = new Set(['stairs', 'landing']);
+// the attic hatch is in the ceiling: the floor under it is walked on
+const WALKED_KINDS = new Set(['stairs', 'landing', 'hatch']);
 /** Each door's swing as the plan inks it (a quarter arc about its hinge), as the box over the hinge and both ends, in plan-canvas pixels. */
 const DOOR_SWINGS: Partial<Record<1 | 2, Box[]>> = {};
 function planDoorSwings(floor: 1 | 2): Box[] {
@@ -833,7 +834,8 @@ for (const px of [...Object.values(LABEL_PX), TEMP_PX]) {
 for (const px of [BADGE_PX, RIBBON_PX, MARK_WORD_PX]) {
   if (px < WALL_MAP_MIN_TEXT_PX) throw new Error(`a Map text size under ${WALL_MAP_MIN_TEXT_PX} px`);
 }
-const GIRLS_ROOMS = new Set(['kids-1', 'kids-2', 'playroom']);
+// Rooms lettered in the mixed-case italic hand. WarmNest has no children's rooms, so none.
+const GIRLS_ROOMS: ReadonlySet<string> = new Set<string>();
 
 export type RoomLabel = {
   room: string;
