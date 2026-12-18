@@ -41,7 +41,7 @@ import { roomFootprints } from '../client/src/wall/map/marks.ts';
 /** How many plan shapes ink in stroke by stroke on a floor; the rest are the still picture (ISC-22). */
 const INKED = (floor: 1 | 2) => PLAN_INK[floor].filter((s) => !STILL_TONES.has(s.tone)).length;
 import { DogsGlyph, PendingRing } from '../client/src/wall/map/glyphs.tsx';
-import { MAP_HOUSE_BOX } from '../client/src/screens/map-house.ts';
+import { MAP_HOUSE_BOX, mapFloorBox } from '../client/src/screens/map-house.ts';
 import { ROOMS } from '../server/modules/map/rooms.ts';
 import { canvasToFloor, type Box } from '../client/src/wall/map/marks.ts';
 import { MAP_PLAN } from '../server/modules/map/plan.ts';
@@ -81,6 +81,8 @@ function house(options: { someone?: string[]; dogs?: MapPanelBlock['dogs']; extr
 /** The shell's box: the house's aspect at the mockup's 820 px tall plan. */
 const BOX_H = 820;
 const BOX_W = Math.round(MAP_HOUSE_BOX.w * BOX_H / MAP_HOUSE_BOX.h);
+/** The geometry layoutFloor lays a floor out by: that floor's own crop (mapFloorBox) in the box. */
+const geoOf = (floor: 1 | 2, w: number = BOX_W, h: number = BOX_H, turn: 'upright' | 'sideways' = 'upright') => floorGeometry(w, h, turn, mapFloorBox(floor));
 
 type Calls = { kind: string; args: unknown[] }[];
 function props(state: MapPanelBlock, floor: 1 | 2, patch: Partial<WallMapFloorProps> = {}, calls: Calls = []): WallMapFloorProps {
@@ -355,7 +357,7 @@ describe('spacing (ISC-9): no two pressable marks under 64 px, nothing dropped',
   };
 
   test('ten switches on one spot in the narrow entrance (the review’s porch case, on the WarmNest house) reach the renderer 64 px apart', () => {
-    expect([BOX_W, BOX_H]).toEqual([410, 820]);
+    expect([BOX_W, BOX_H]).toEqual([411, 820]);
     const g = floorGeometry(BOX_W, BOX_H);
     const toPercent = (p: { x: number; y: number }) => ({ x: (p.x - g.ox) / g.s / 1067 * 100, y: (p.y - g.oy) / g.s / 1067 * 100 });
     const porch = roomRect(g, 'entry')!;
@@ -527,6 +529,7 @@ describe('ISC-16 candles: every lamp its own candle at its own spot, pressing it
     let exact = 0;
     for (const floor of [1, 2] as const) {
       const { marks, labels } = layoutFloor(state, floor, BOX_W, BOX_H);
+      const g = geoOf(floor);
       const candles = marks.filter((m) => m.kind === 'lamp');
       const others = marks;
       const half = WALL_MAP_MIN_MARK_GAP / 2;
@@ -751,7 +754,10 @@ describe('ink (ISC-2, the strokes): drawn in on "in", wiped on "out", inside the
     const root = tree(props(house(), 2));
     // since ISC-17 the one picture is the traced ink drawing (its placement: the ISC-17 tests)
     expect(all(root, (el) => el.type === 'img').map((el) => el.props.src)).toEqual(['/map/ink-f2.webp', '/map/plan-still-f2.svg']);
-    const g = floorGeometry(BOX_W, BOX_H);
+    // upstairs is cropped to its own house box, not the ground floor's
+    const g = geoOf(2);
+    const shellBoxes = shellModule.WALL_MAP_FLOOR_BOXES;
+    expect(geoOf(2, shellBoxes[2].width, shellBoxes[2].height).s).toBeGreaterThan(geoOf(1, shellBoxes[1].width, shellBoxes[1].height).s * 1.3);
     const svg = all(root, (el) => el.type === 'svg' && cls(el).includes('wmf-ink'))[0]!;
     expect(svg.props.viewBox).toBe('0 0 1067 1067');
     expect(svg.props.style.width).toBeCloseTo(1067 * g.s, 3);
@@ -1029,6 +1035,7 @@ describe('ISC-17 detail: the traced ink drawing reads first, the marks sit light
       expect(webpHead(`client/public/map/ink-f${floor}.webp`)).toEqual({ width: 2048, height: 2048, alpha: true });
       for (const ink of ['in', 'rest', 'out'] as WallMapInk[]) {
         const root = tree(props(house(), floor, { ink }));
+        const g = geoOf(floor);
         const imgs = all(root, (el) => el.type === 'img' && String(el.props.src).endsWith('.webp'));
         expect(imgs.length, `floor ${floor} ${ink}`).toBe(1);
         const img = imgs[0]!;
@@ -1342,11 +1349,11 @@ describe('ISC-19 sideways: one floor turned a quarter turn, its marks and words 
     expect(BOX.bound).toBe('width');
     expect(BOX.width).toBeGreaterThan(922);
     expect(BOX.width).toBeGreaterThan(BOX.height); // the house's long side runs across
-    const g = floorGeometry(BOX.width, BOX.height, 'sideways');
-    const upright = floorGeometry(BOX_W, BOX_H);
+    const g = geoOf(1, BOX.width, BOX.height, 'sideways');
+    const upright = geoOf(1);
     expect(g.s).toBeGreaterThan(upright.s * 1.25);
     // the turned house box: its corners land inside the box and it touches both edges of the side that binds
-    const corners = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([fx, fy]) => canvasToFloor(g, { x: MAP_HOUSE_BOX.x + MAP_HOUSE_BOX.w * fx!, y: MAP_HOUSE_BOX.y + MAP_HOUSE_BOX.h * fy! }));
+    const corners = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([fx, fy]) => canvasToFloor(g, { x: mapFloorBox(1).x + mapFloorBox(1).w * fx!, y: mapFloorBox(1).y + mapFloorBox(1).h * fy! }));
     const xs = corners.map((p) => p.x); const ys = corners.map((p) => p.y);
     expect(Math.min(...ys)).toBeGreaterThanOrEqual(-0.01);
     expect(Math.max(...ys)).toBeLessThanOrEqual(BOX.height + 0.01);
@@ -1366,7 +1373,7 @@ describe('ISC-19 sideways: one floor turned a quarter turn, its marks and words 
       expect(root.props['data-wmf-orientation']).toBe('sideways');
       const turns = turnOf(root);
       expect(turns.length).toBe(1);
-      const g = floorGeometry(BOX.width, BOX.height, 'sideways');
+      const g = geoOf(floor, BOX.width, BOX.height, 'sideways');
       expect(turns[0]!.props.style.transform).toMatch(/rotate\(90deg\)/);
       expect(turns[0]!.props.style.transformOrigin).toBe('0 0');
       expect(turns[0]!.props.style.transform).toBe(canvasTransform(g));
@@ -1464,10 +1471,10 @@ describe('ISC-19 sideways: one floor turned a quarter turn, its marks and words 
         }
       }
       // the turned room is the upright room turned: as tall as it was wide
-      const upright = roomRect(floorGeometry(BOX_W, BOX_H), layout.labels[0]!.room)!;
+      const upright = roomRect(geoOf(floor), layout.labels[0]!.room)!;
       const turned = roomRect(g, layout.labels[0]!.room)!;
-      expect(turned.w / g.s).toBeCloseTo(upright.h / floorGeometry(BOX_W, BOX_H).s, 6);
-      expect(turned.h / g.s).toBeCloseTo(upright.w / floorGeometry(BOX_W, BOX_H).s, 6);
+      expect(turned.w / g.s).toBeCloseTo(upright.h / geoOf(floor).s, 6);
+      expect(turned.h / g.s).toBeCloseTo(upright.w / geoOf(floor).s, 6);
       // the dogs, where the house says (the kitchen downstairs, the master bedroom up), inside that room turned
       expect(layout.dogs).not.toBeNull();
       const room = roomRect(g, layout.dogs!.room)!;
@@ -1575,7 +1582,7 @@ describe('ISC-20 walkable: a footprint falls only on open floor inside its own w
 
   /** Every rule broken by a floor's prints, as words. */
   function broken(state: MapPanelBlock, floor: 1 | 2, width: number, height: number) {
-    const g = floorGeometry(width, height);
+    const g = geoOf(floor, width, height);
     const layout = layoutFloor(state, floor, width, height);
     const furniture = FURNITURE.filter((f) => f.floor === floor && !WALKED.has(f.kind)).map((f) => ({ ...f, shape: f.shape.map((p) => canvasToFloor(g, p)) }));
     const glyphs = layout.marks.map((m) => { const { w, h } = GLYPH[m.kind]; return { key: m.key, box: { x0: m.x - w / 2, y0: m.y - h / 2, x1: m.x + w / 2, y1: m.y + h / 2 } }; });
@@ -1638,8 +1645,8 @@ describe('ISC-20 walkable: a footprint falls only on open floor inside its own w
     const failures: string[] = [];
     let seen = 0;
     for (const [width, height] of [[BOX_W, BOX_H], [656, 922]] as const) {
-      const g = floorGeometry(width, height);
       for (const floor of [1, 2] as const) {
+        const g = geoOf(floor, width, height);
         for (const trail of layoutFloor(state, floor, width, height).prints) {
           const poly = ROOM_POLYGONS[trail.room]!.polygon;
           const ledges = poly.flatMap((a, i) => {
@@ -1865,7 +1872,7 @@ describe('smooth (ISC-22; Alex, 2026-11-23: "it is slow to open and it\'s not sm
   test('once the ink rests, the shell lays out the folded floors ahead of a fold', () => {
     const shell = source('client/src/wall/map/WallMap.tsx');
     expect(shell).toMatch(/if \(ink !== 'rest' \|\| fold\.folded\) return;/);
-    expect(shell).toMatch(/layoutFloor\(latest\.current, floor, WALL_MAP_SIDE_BOX\.width, WALL_MAP_SIDE_BOX\.height, 'sideways'\)/);
+    expect(shell).toMatch(/layoutFloor\(latest\.current, floor, WALL_MAP_SIDE_BOXES\[floor\]\.width, WALL_MAP_SIDE_BOXES\[floor\]\.height, 'sideways'\)/);
     expect(shell).toMatch(/clearTimeout/);
   });
 });
@@ -1933,6 +1940,9 @@ describe('polish map bugs (#162): offline speakers, lone candles, and cross-floo
     const bare = layoutFloor(house(), 2, BOX_W, BOX_H);
     const bathLabel = bare.labels.find((l) => l.room === 'bath')!;
     const loneSpot = { x: bathLabel.x, y: bathLabel.y };
+    // upstairs is laid out in its own crop: its percent comes back through that floor's geometry
+    const g = geoOf(2);
+    const toPercent = (p: { x: number; y: number }) => ({ x: (p.x - g.ox) / g.s / 1067 * 100, y: (p.y - g.oy) / g.s / 1067 * 100 });
     const candle: MapDevice = {
       entity_id: 'light.girls_bath_lone',
       kind: 'light',
@@ -2005,6 +2015,62 @@ describe('expanded starter map entities layout (F2, ISC-12)', () => {
         expect(laid.marks.length, `${label} floor ${floor}`).toBeGreaterThan(0);
         expect(laid.tooClose, `${label} floor ${floor} tooClose`).toEqual([]);
       }
+    }
+  });
+});
+
+describe('each floor its own box (WarmNest: the ground floor tall and narrow, upstairs near square)', () => {
+  test('upright, each floor fills its panel on the side that binds, the drawing at 1:1, under its heading and above the sheet foot', () => {
+    const boxes = shellModule.WALL_MAP_FLOOR_BOXES;
+    const panel = (shellModule.WALL_MAP_SHEET.width - 560) / 2;
+    for (const floor of [1, 2] as const) {
+      const b = boxes[floor];
+      const crop = mapFloorBox(floor);
+      expect(b.left, `floor ${floor} left margin`).toBeGreaterThanOrEqual(16);
+      expect(b.left + b.width, `floor ${floor} right margin`).toBeLessThanOrEqual(panel - 16);
+      expect(70 + b.height, `floor ${floor} foot`).toBeLessThanOrEqual(shellModule.WALL_MAP_SHEET.height - 6);
+      // its own aspect, to the pixel
+      expect(Math.abs(b.width / b.height - crop.w / crop.h)).toBeLessThan(.01);
+      // the crop touches both edges of the side that binds
+      const g = geoOf(floor, b.width, b.height);
+      const a = canvasToFloor(g, { x: crop.x, y: crop.y });
+      const z = canvasToFloor(g, { x: crop.x + crop.w, y: crop.y + crop.h });
+      expect(Math.min(Math.abs(a.x), Math.abs(a.y))).toBeLessThanOrEqual(.5);
+      expect(Math.min(Math.abs(z.x - b.width), Math.abs(z.y - b.height))).toBeLessThanOrEqual(.5);
+    }
+    // the long ground floor binds on the height (922 px), upstairs on the panel's width
+    expect(boxes[1].height).toBe(922);
+    expect(boxes[2].width).toBe(panel - 32);
+    // no CSS shrink on the upright floor any more: what the layout places is what is drawn
+    const css = source('client/src/wall/map/wall-map-floor.css').replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(css).not.toMatch(/\.wmf[^{]*\{[^}]*transform:\s*scale\(/);
+  });
+
+  test('folded, each floor turned in its own box: upstairs fills the sheet height, centred in the room right of the column', () => {
+    const one = shellModule.WALL_MAP_SIDE_BOXES[1];
+    const two = shellModule.WALL_MAP_SIDE_BOXES[2];
+    expect(one.bound).toBe('width');
+    expect(two.bound).toBe('height');
+    expect(two.height).toBeGreaterThan(one.height);
+    const column = shellModule.WALL_MAP_SIDE_COLUMN;
+    for (const b of [one, two]) {
+      expect(b.left).toBeGreaterThanOrEqual(column.left + column.width + 12);
+      expect(b.left + b.width).toBeLessThanOrEqual(shellModule.WALL_MAP_SHEET.width - 8);
+      expect(b.top).toBeGreaterThanOrEqual(8);
+      expect(b.top + b.height).toBeLessThanOrEqual(shellModule.WALL_MAP_SHEET.height - 8);
+    }
+  });
+
+  test('a device keeps its spot in the drawing: the same canvas point under either floor\'s crop, only the view moves', () => {
+    for (const floor of [1, 2] as const) {
+      const b = shellModule.WALL_MAP_FLOOR_BOXES[floor];
+      const g = geoOf(floor, b.width, b.height);
+      for (const [x, y] of [[40, 20], [55, 45], [62.5, 80]] as const) {
+        const at = percentToFloor(g, x, y);
+        expect((at.x - g.ox) / g.s / 1067 * 100).toBeCloseTo(x, 9);
+        expect((at.y - g.oy) / g.s / 1067 * 100).toBeCloseTo(y, 9);
+      }
+      expect(layoutFloor(house(), floor, b.width, b.height).geometry).toEqual(g);
     }
   });
 });

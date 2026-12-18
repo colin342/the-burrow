@@ -15,7 +15,7 @@ import {
 } from '../api.ts';
 import type { AnswerOrder } from '../answer-order.ts';
 import { MAP_PLAN } from '../../../server/modules/map/plan.ts';
-import { MAP_HOUSE_BOX, houseCanvasStyle } from './map-house.ts';
+import { houseCanvasStyle, mapFloorBox } from './map-house.ts';
 import {
   MAP_FOOTPRINT_PATH,
   MAP_POLL_MS,
@@ -276,6 +276,8 @@ function MiniFloor({
     isMapTopDevice(device) && device.x !== null && device.y !== null
   ));
   const activeCount = devices.filter(deviceActive).length;
+  // the floor's own crop, so the short upstairs fills its card as the ground floor does
+  const box = mapFloorBox(floor.floor);
   return (
     <button
       type="button"
@@ -284,8 +286,8 @@ function MiniFloor({
       onClick={(event) => onExpand(event.currentTarget)}
     >
       <span className="map-panel-mini-title">{floorName}</span>
-      <span className="map-panel-mini-plan" data-map-floor={floor.floor} style={{ aspectRatio: `${MAP_HOUSE_BOX.w} / ${MAP_HOUSE_BOX.h}` }}>
-        <span className="map-panel-mini-canvas" style={houseCanvasStyle(MAP_PLAN.canvas)}>
+      <span className="map-panel-mini-plan" data-map-floor={floor.floor} style={{ aspectRatio: `${box.w} / ${box.h}` }}>
+        <span className="map-panel-mini-canvas" style={houseCanvasStyle(MAP_PLAN.canvas, box)}>
         <img
           src={assetSources?.[floor.floor] ?? MAP_PLAN.floors[floor.floor].image}
           alt=""

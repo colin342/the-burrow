@@ -4,14 +4,16 @@
  * same layout, so a test can measure it and the wall never jitters between reads.
  *
  * Units. Device x/y and room cx/cy arrive as percent (0..100) of the 1067x1067 plan canvas; room
- * crops and polygons (MAP_PLAN) are canvas pixels. The floor box shows MAP_HOUSE_BOX, so with
+ * crops and polygons (MAP_PLAN) are canvas pixels. The floor box shows that floor's own crop
+ * (mapFloorBox: its rooms and walls, a little paper round them; MAP_HOUSE_BOX, both floors, only
+ * where a caller asks for it), so with
  * S = min(width / box.w, height / box.h):
  *   px_x = (x / 100 * 1067 - box.x) * S + ox,  px_y = (y / 100 * 1067 - box.y) * S + oy
  * where ox, oy centre the house in the box when its aspect is not the house's. Every length that
  * leaves this file is a stage pixel inside the floor box.
  */
 import type { MapDevice, MapPanelBlock, MapRoom } from '../../api.ts';
-import { MAP_HOUSE_BOX } from '../../screens/map-house.ts';
+import { MAP_HOUSE_BOX, mapFloorBox, type HouseBox } from '../../screens/map-house.ts';
 import { MAP_PLAN } from '../../../../server/modules/map/plan.ts';
 import { WALL_MAP_MIN_MARK_GAP, WALL_MAP_MIN_NAME_PX, WALL_MAP_MIN_TEXT_PX, type WallMapOrientation } from './contract.ts';
 import { PLAN_INK, type PlanInkShape } from './plan-ink.ts';
@@ -38,8 +40,8 @@ const isPressable = (kind: MapDevice['kind']): kind is PressableKind => (PRESSAB
 export type FloorOrientation = WallMapOrientation;
 export type FloorGeometry = { s: number; ox: number; oy: number; width: number; height: number; turn: FloorOrientation };
 
-export function floorGeometry(width: number, height: number, turn: FloorOrientation = 'upright'): FloorGeometry {
-  const box = MAP_HOUSE_BOX;
+/** `box` is the canvas crop the floor box shows: a floor's own (mapFloorBox), as layoutFloor uses. */
+export function floorGeometry(width: number, height: number, turn: FloorOrientation = 'upright', box: HouseBox = MAP_HOUSE_BOX): FloorGeometry {
   if (turn === 'sideways') {
     // the turned house is box.h wide and box.w tall, centred in the floor box
     const s = Math.max(0, Math.min(width / box.h, height / box.w));
@@ -1145,7 +1147,7 @@ export type FloorLayout = {
 };
 
 export function layoutFloor(state: MapPanelBlock, floor: 1 | 2, width: number, height: number, turn: FloorOrientation = 'upright'): FloorLayout {
-  const geometry = floorGeometry(width, height, turn);
+  const geometry = floorGeometry(width, height, turn, mapFloorBox(floor));
   const rooms = state.floors.find((f) => f.floor === floor)?.rooms ?? [];
   const { marks, skipped } = floorMarks(state, floor, geometry);
   // Where the dogs would lie among the spaced marks, so the names and the prints leave them room,

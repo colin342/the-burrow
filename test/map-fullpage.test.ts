@@ -10,8 +10,10 @@ import {
   writeMapFloor,
   createMapUnfoldGate,
   fitFloorWidth,
+  MAP_FLOOR_BOXES,
   MAP_HOUSE_BOX,
   MAP_NATIVE_CROP_WIDTH,
+  mapFloorBox,
 } from '../client/src/screens/map-house.ts';
 import { keeperMapPoint } from '../client/src/screens/KeeperMap.tsx';
 
@@ -50,6 +52,35 @@ describe('full page map', () => {
       },
     };
     expect(houseBox(changed)).not.toEqual(box);
+  });
+
+  test('each floor has its own crop: its rooms and walls with paper round them, upstairs far shorter', () => {
+    for (const floor of [1, 2] as const) {
+      const box = MAP_FLOOR_BOXES[floor];
+      expect(mapFloorBox(floor)).toBe(box);
+      expect(houseBox(MAP_PLAN, floor)).toEqual(box);
+      const rooms = Object.values(MAP_PLAN.rooms).filter((room) => room.floor === floor);
+      expect(rooms.length).toBeGreaterThan(3);
+      const points = rooms.flatMap((room) => room.polygon as readonly { x: number; y: number }[]);
+      const minX = Math.min(...points.map((p) => p.x)); const maxX = Math.max(...points.map((p) => p.x));
+      const minY = Math.min(...points.map((p) => p.y)); const maxY = Math.max(...points.map((p) => p.y));
+      // the walls are drawn on the polygons' edges and the etched art reaches 8 px past them
+      for (const gap of [minX - box.x, box.x + box.w - maxX, minY - box.y, box.y + box.h - maxY]) {
+        expect(gap).toBeGreaterThanOrEqual(8);
+        expect(gap).toBeLessThan(12);
+      }
+      // inside the shared box, which holds both
+      expect(box.x).toBeGreaterThanOrEqual(MAP_HOUSE_BOX.x - 1e-9);
+      expect(box.y).toBeGreaterThanOrEqual(MAP_HOUSE_BOX.y - 1e-9);
+      expect(box.x + box.w).toBeLessThanOrEqual(MAP_HOUSE_BOX.x + MAP_HOUSE_BOX.w + 1e-9);
+      expect(box.y + box.h).toBeLessThanOrEqual(MAP_HOUSE_BOX.y + MAP_HOUSE_BOX.h + 1e-9);
+    }
+    expect(MAP_FLOOR_BOXES[2].h).toBeLessThan(MAP_FLOOR_BOXES[1].h * .6);
+    expect(() => houseBox(MAP_PLAN, 3)).toThrow();
+    // the portal and the Keeper show the selected floor's own crop
+    expect(source('client/src/screens/Map.tsx')).toContain('houseCanvasStyle(canvas, box)');
+    expect(source('client/src/screens/PanelMap.tsx')).toContain('houseCanvasStyle(MAP_PLAN.canvas, box)');
+    expect(source('client/src/screens/KeeperMap.tsx')).toContain('houseCanvasStyle(MAP_PLAN.canvas, mapFloorBox(selectedFloor))');
   });
 
   test('the single canvas transform and point conversion agree for every room centre', () => {
@@ -245,7 +276,9 @@ describe('full page map', () => {
     // The plan carries its aspect for the CSS, and the screen measures the
     // height above the plan in the page or in the wall panel's dialog.
     const map = source('client/src/screens/Map.tsx');
-    expect(map).toContain("'--map-aspect': MAP_HOUSE_BOX.w / MAP_HOUSE_BOX.h");
+    // each floor carries its own crop's aspect (mapFloorBox), upstairs far squatter than the ground floor
+    expect(map).toContain("'--map-aspect': box.w / box.h");
+    expect(map).toContain('const box = mapFloorBox(floor.floor);');
     expect(map).toContain("setProperty('--map-fit-top'");
     expect(map).toContain("closest<HTMLElement>('.map-panel-full')");
   });

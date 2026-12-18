@@ -21,10 +21,10 @@
   -webkit-user-select: none;
   user-select: none;
 }
-.wmf:not(.is-sideways) {
-  transform: scale(0.785);
-  transform-origin: 50% 45%;
-}
+/* Drawn at 1:1 in its box. The upright floor was once shrunk to 78.5% about its middle (a house of
+   the shared box's aspect overflowed its 664 px panel); each floor's box is now fitted to its panel
+   (WallMap.tsx WALL_MAP_FLOOR_BOXES), so the drawing, its names and its marks fill the box at the
+   sizes this file gives them. */
 
 /* ---------------------------------------------------------------- the paper: the drawing and the ink */
 .wmf-paper { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }

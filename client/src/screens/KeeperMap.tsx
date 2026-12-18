@@ -27,7 +27,7 @@ import { kept } from '../kept.ts';
 import { MapDeviceGlyph } from './Map.tsx';
 import { MapRoomFlapShell, roomDeviceCoords } from './Map.tsx';
 import { MAP_PLAN } from '../../../server/modules/map/plan.ts';
-import { MAP_HOUSE_BOX, houseCanvasStyle, type HouseBox } from './map-house.ts';
+import { MAP_HOUSE_BOX, houseCanvasStyle, mapFloorBox, type HouseBox } from './map-house.ts';
 
 type FloorNumber = 1 | 2;
 type MapPoint = { x: number; y: number };
@@ -309,13 +309,14 @@ export function composeDragPatch(
   return patch;
 }
 
-/** Convert a click on the cropped house plan into full-canvas map coordinates. */
+/** Convert a click on the cropped house plan (the shown floor's own crop) into full-canvas map coordinates. */
 export function composeFloorPlacementPoint(
   bounds: Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>,
   clientX: number,
   clientY: number,
+  box: HouseBox = MAP_HOUSE_BOX,
 ): MapPoint {
-  return keeperMapPoint(bounds, clientX, clientY, MAP_HOUSE_BOX);
+  return keeperMapPoint(bounds, clientX, clientY, box);
 }
 
 /** Convert both ends of a floor drag through the same visible house crop. */
@@ -325,9 +326,10 @@ export function composeFloorDragPatch(
   bounds: Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>,
   fromClient: { x: number; y: number },
   toClient: { x: number; y: number },
+  box: HouseBox = MAP_HOUSE_BOX,
 ): MapMappingPatch {
-  const from = keeperMapPoint(bounds, fromClient.x, fromClient.y, MAP_HOUSE_BOX);
-  const to = keeperMapPoint(bounds, toClient.x, toClient.y, MAP_HOUSE_BOX);
+  const from = keeperMapPoint(bounds, fromClient.x, fromClient.y, box);
+  const to = keeperMapPoint(bounds, toClient.x, toClient.y, box);
   return composeDragPatch(mapping, device, to, from);
 }
 
@@ -956,11 +958,11 @@ export function KeeperMapEditor({
         </div>
         <div
           className="ad-map-plan"
-          style={{ aspectRatio: `${MAP_HOUSE_BOX.w} / ${MAP_HOUSE_BOX.h}` }}
+          style={{ aspectRatio: `${mapFloorBox(selectedFloor).w} / ${mapFloorBox(selectedFloor).h}` }}
           data-map-floor={selectedFloor}
           data-placing={placing ? 'true' : 'false'}
         >
-          <div className="ad-map-plan-canvas" style={houseCanvasStyle(MAP_PLAN.canvas)}>
+          <div className="ad-map-plan-canvas" style={houseCanvasStyle(MAP_PLAN.canvas, mapFloorBox(selectedFloor))}>
           <img
             src={assetSources?.[selectedFloor] ?? MAP_PLAN.floors[selectedFloor].image}
             alt={`Illustrated ${floorName(selectedFloor)} floor map. Rooms: ${
@@ -1662,7 +1664,7 @@ export function KeeperMapArea({
     ) {
       return;
     }
-    const point = keeperMapPoint(drag.bounds, event.clientX, event.clientY, MAP_HOUSE_BOX);
+    const point = keeperMapPoint(drag.bounds, event.clientX, event.clientY, mapFloorBox(selectedFloor));
     const moved = (
       Math.abs(event.clientX - drag.startX) > 2
       || Math.abs(event.clientY - drag.startY) > 2
@@ -1686,7 +1688,7 @@ export function KeeperMapArea({
     ) {
       return;
     }
-    const point = keeperMapPoint(drag.bounds, event.clientX, event.clientY, MAP_HOUSE_BOX);
+    const point = keeperMapPoint(drag.bounds, event.clientX, event.clientY, mapFloorBox(selectedFloor));
     const moved = drag.moved;
     const pointerId = drag.pointerId;
     const entityId = device.entity_id;
@@ -1704,6 +1706,7 @@ export function KeeperMapArea({
           drag.bounds,
           { x: drag.startX, y: drag.startY },
           { x: event.clientX, y: event.clientY },
+          mapFloorBox(selectedFloor),
         )
       : { entity_id: entityId, x: point.x, y: point.y };
     const movedInto = patch.room && mapping
@@ -2051,7 +2054,7 @@ export function KeeperMapArea({
       ? event.currentTarget.closest<HTMLElement>('.ad-map-plan')
       : null;
     const bounds = (plan ?? event.currentTarget).getBoundingClientRect();
-    commitPlacement(composeFloorPlacementPoint(bounds, event.clientX, event.clientY));
+    commitPlacement(composeFloorPlacementPoint(bounds, event.clientX, event.clientY, mapFloorBox(selectedFloor)));
   }
 
   function placeWithKeyboard(event: KeyboardEvent<HTMLButtonElement>) {

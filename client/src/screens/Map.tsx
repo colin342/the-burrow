@@ -40,8 +40,8 @@ import { MapMusicModal } from './MapMusic.tsx';
 import { MapDinner } from './MapDinner.tsx';
 import { MAP_PLAN } from '../../../server/modules/map/plan.ts';
 import {
-  MAP_HOUSE_BOX,
   houseCanvasStyle,
+  mapFloorBox,
   mapUnfoldGate,
   readMapFloor,
   writeMapFloor,
@@ -1002,16 +1002,18 @@ export function FloorPlan({
   });
   const fans = (pinBounds ? fitMapPins(pins, pinBounds) : null) ?? fanMapPins(pins, MAP_FLOOR_PIN_GAP);
   const roomLabels = floor.rooms;
+  // this floor's own crop: upstairs is far shorter than the ground floor, so it is drawn larger
+  const box = mapFloorBox(floor.floor);
 
   return (
     <section className="map-floor">
       <h2>{floor.floor === 1 ? 'The First Floor' : 'The Second Floor'}</h2>
       <div className={`map-plan map-plan-f${floor.floor}`} style={{
-        aspectRatio: `${MAP_HOUSE_BOX.w} / ${MAP_HOUSE_BOX.h}`,
-        maxWidth: `${MAP_NATIVE_ART_WIDTH * MAP_HOUSE_BOX.w / canvas.width}px`,
-        '--map-aspect': MAP_HOUSE_BOX.w / MAP_HOUSE_BOX.h,
+        aspectRatio: `${box.w} / ${box.h}`,
+        maxWidth: `${MAP_NATIVE_ART_WIDTH * box.w / canvas.width}px`,
+        '--map-aspect': box.w / box.h,
       } as CSSProperties}>
-        <div ref={pinRef} className="map-plan-canvas" style={houseCanvasStyle(canvas)}>
+        <div ref={pinRef} className="map-plan-canvas" style={houseCanvasStyle(canvas, box)}>
         <img
           className="map-floor-art"
           src={assetSources?.[floor.floor] ?? MAP_PLAN.floors[floor.floor].image}
