@@ -40,6 +40,16 @@ export const WALL_MAP_WORDS = {
   floor2: 'UPSTAIRS',
 } as const;
 
+/**
+ * The cartouche's title in the house's own name (branding.houseName, e.g. "WarmNest" gives
+ * "Map of the WarmNest"); a leading "The" is dropped so "The Burrow" stays "Map of the Burrow".
+ * With no name it is the Burrow's own title.
+ */
+export function wallMapTitle(houseName?: string | null): string {
+  const name = houseName?.trim().replace(/^the\s+/i, '').trim();
+  return name ? `Map of the ${name}` : WALL_MAP_WORDS.cartoucheTitle;
+}
+
 /** Where a mark sits, in stage px inside the floor box: the shell opens its card beside it. */
 export type WallMapAnchor = { x: number; y: number };
 

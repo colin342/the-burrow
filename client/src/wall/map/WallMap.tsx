@@ -23,7 +23,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import type { MapDevice, MapPanelBlock, MapSpell, MapSpellVerb } from '../../api.ts';
 import { mapSpellVerb } from '../../screens/Map.tsx';
 import { mapFloorBox, type HouseBox } from '../../screens/map-house.ts';
-import { WALL_MAP_DRAW_MS, WALL_MAP_WIPE_MS, WALL_MAP_WORDS, type WallMapInk } from './contract.ts';
+import { WALL_MAP_DRAW_MS, WALL_MAP_WIPE_MS, WALL_MAP_WORDS, wallMapTitle, type WallMapInk } from './contract.ts';
 import { WallMapFloor } from './WallMapFloor.tsx';
 import { DogsGlyph } from './glyphs.tsx';
 import { layoutFloor } from './marks.ts';
@@ -336,7 +336,32 @@ export type WallMapProps = {
   refusalLine: string;
   /** A spell the house just accepted, shown WALL_MAP_CAST_MS; never a refused one. */
   cast?: WallMapCast | null;
+  /** The house's name (branding.houseName): the cartouche reads "Map of the <name>". */
+  houseName?: string | null;
 };
+
+/**
+ * The cartouche's title on one line: a longer house name, or a wider fallback face than the wall's
+ * P052, steps the title's size down until it fits its frame (never under 30 px).
+ */
+function useTitleFit(title: string, again: unknown) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => {
+    const h = ref.current;
+    if (!h) return;
+    let live = true;
+    const fit = () => {
+      if (!live) return;
+      h.style.fontSize = '';
+      const over = h.scrollWidth / Math.max(1, h.clientWidth);
+      if (over > 1) h.style.fontSize = `${Math.max(30, Math.floor(parseFloat(getComputedStyle(h).fontSize) / over))}px`;
+    };
+    fit();
+    void document.fonts?.ready.then(fit);
+    return () => { live = false; };
+  }, [title, again]);
+  return ref;
+}
 
 /**
  * The cast moment (the mockup's castSpell): the spell's name written in a banner over the two floor
@@ -465,6 +490,7 @@ function Chevron({ to }: { to: 'left' | 'right' }) {
 
 export function WallMap(props: WallMapProps) {
   const { state, busy, ink, round, onReplay, spellBusy, onCast, card, cardPlace, lostLine, refusalLine } = props;
+  const title = wallMapTitle(props.houseName);
   const fit = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
   const fold = useWallMapFold();
@@ -472,6 +498,8 @@ export function WallMap(props: WallMapProps) {
   const [shownFloor, setShownFloor] = useState<1 | 2>(1);
   // The panel stays drawn while it folds away, so it is seen to go; folded and still, it is gone.
   const panelShown = !fold.folded || fold.moving;
+  // the panel (and so the title) is drawn again after a fold or Draw it again: fit it again then
+  const titleRef = useTitleFit(title, `${round}|${panelShown}`);
   // Once the ink rests, lay out the folded floors ahead of a fold, one floor per pause: the first fold
   // after the wall loaded spent 0.4 s finding footprints on the Pi (2026-11-23, run ISA ISC-22).
   // Their trails stay in marks.ts's cache; the candles keep flickering on the compositor meanwhile.
@@ -513,7 +541,7 @@ export function WallMap(props: WallMapProps) {
         data-wall-map-panel={fold.folded ? 'folded' : 'open'}
         data-wall-map-panel-moving={fold.moving ? '' : undefined}
         role="region"
-        aria-label={`${WALL_MAP_WORDS.cartoucheTop} ${WALL_MAP_WORDS.cartoucheTitle}`}
+        aria-label={`${WALL_MAP_WORDS.cartoucheTop} ${title}`}
       >
         <div id={LEAF_ID} className={leafClass}>
         {panelShown ? (
@@ -525,7 +553,7 @@ export function WallMap(props: WallMapProps) {
               <path className="wall-map-inkd" pathLength={1} style={at(.9)} strokeWidth="1.6" d="M150 116 Q200 104 246 116 Q292 128 342 116" />
             </svg>
             <p className="wall-map-l1"><Written text={WALL_MAP_WORDS.cartoucheTop} start={.7} step={.012} /></p>
-            <h2 className="wall-map-l2"><Written text={WALL_MAP_WORDS.cartoucheTitle} start={.95} step={.04} /></h2>
+            <h2 className="wall-map-l2" ref={titleRef}><Written text={title} start={.95} step={.04} /></h2>
             <p className="wall-map-l3"><Written text={WALL_MAP_WORDS.cartoucheSub} start={1.4} step={.014} /></p>
             <button type="button" className="wall-map-replay wall-map-late" style={at(1.75)} onClick={() => { fold.redraw(); onReplay(); }} data-wall-map-replay="">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" /></svg>

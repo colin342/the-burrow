@@ -2074,3 +2074,25 @@ describe('each floor its own box (WarmNest: the ground floor tall and narrow, up
     }
   });
 });
+
+describe('the cartouche names the house', () => {
+  test('"Map of the <houseName>" from the house branding; the Burrow\'s own title without one', () => {
+    expect(contract.wallMapTitle('WarmNest')).toBe('Map of the WarmNest');
+    expect(contract.wallMapTitle('  WarmNest ')).toBe('Map of the WarmNest');
+    expect(contract.wallMapTitle('The Burrow')).toBe('Map of the Burrow');
+    expect(contract.wallMapTitle(undefined)).toBe('Map of the Burrow');
+    expect(contract.wallMapTitle('')).toBe('Map of the Burrow');
+    const shell = (houseName?: string) => renderToStaticMarkup(
+      <shellModule.WallMap state={house()} busy={new Set()} ink="rest" round={0} onReplay={() => {}} spellBusy={null}
+        onCast={() => {}} onLamp={() => {}} onSwitch={() => {}} onCamera={() => {}} onMedia={() => {}}
+        card={null} cardPlace={null} lostLine="" refusalLine="" houseName={houseName} />,
+    );
+    const warm = shell('WarmNest');
+    expect(warm).toContain('aria-label="THE FAMILY’S Map of the WarmNest"');
+    expect(warm.replace(/<[^>]+>/g, '')).toContain('Map of the WarmNest');
+    expect(warm).not.toContain('Burrow');
+    expect(shell().replace(/<[^>]+>/g, '')).toContain('Map of the Burrow');
+    // the wall hands the shell the house's name from the panel's branding
+    expect(source('client/src/wall/views/WallHouse.tsx')).toContain('houseName={panel.branding?.houseName}');
+  });
+});

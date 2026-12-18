@@ -648,6 +648,7 @@ export function WallHouse({ panel, panelAsked, answer, onHome }: { panel: WallPa
           lostLine={lost}
           refusalLine={refusal}
           cast={castShown}
+          houseName={panel.branding?.houseName}
         />
       </div>
     </>
